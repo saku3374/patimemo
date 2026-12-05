@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>パチスロDB</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:-apple-system,sans-serif;margin:0;background:#f5f5f3;color:#222;font-size:16px}
+header{position:sticky;top:0;background:#fff;padding:10px 12px;border-bottom:1px solid #ddd;display:flex;gap:8px;align-items:center;z-index:2}
+header h1{font-size:18px;margin:0;flex:1}
+main{padding:12px;padding-bottom:90px}
+.card{background:#fff;border:1px solid #e3e3e0;border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #eee}
+.row:last-child{border-bottom:none}
+.row a.w{flex:1;font-size:17px;color:#185FA5;text-decoration:none;padding:4px 0}
+.row .s{font-size:12px;color:#888}
+input,select{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #ccc;border-radius:8px;background:#fff}
+button{font-size:15px;padding:8px 12px;border:1px solid #bbb;background:#fff;border-radius:8px;color:#222}
+.mini{font-size:13px;padding:5px 8px}
+.srch{display:flex;gap:6px;margin-bottom:12px}
+.memo{font-size:14px;border-bottom:1px solid #eee;padding:8px 0;white-space:pre-wrap}
+.small{font-size:12px;color:#888}
+h2{font-size:14px;color:#666;margin:4px 0 6px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;padding:8px;display:flex;gap:6px}
+#load{font-size:12px;color:#888}
+</style>
+</head>
+<body>
+<header><button id="back" onclick="home()" style="display:none">←</button><h1 id="title">パチスロDB</h1><span id="load">読み込み中…</span></header>
+<main id="main"></main>
+<div class="bar">
+  <select id="mm" style="width:36%"></select>
+  <input id="mt" placeholder="メモ（略記でOK）">
+  <button onclick="sendMemo()">送る</button>
+</div>
+<script>
+let D = {machines:[], buttons:[], memos:[]}, cur = null, BS = [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const searchUrl = w => 'https://search.yahoo.co.jp/search?p=' + encodeURIComponent(cur + ' ' + w);
+
+let API = '';
+try {
+  const m = location.hash.match(/api=([^&]+)/);
+  API = m ? decodeURIComponent(m[1]) : (localStorage.getItem('pachidb_api') || '');
+  if (API) { localStorage.setItem('pachidb_api', API); if (!m) history.replaceState(null, '', '#api=' + encodeURIComponent(API)); }
+} catch (e) {}
+
+async function call(fn, ...a) {
+  $('#load').textContent = '通信中…';
+  try {
+    const r = await fetch(API + '?action=' + fn + '&args=' + encodeURIComponent(JSON.stringify(a)));
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    D = j; $('#load').textContent = '';
+    return j;
+  } catch (e) {
+    $('#load').textContent = 'エラー';
+    alert('通信エラー：' + e.message);
+    throw e;
+  }
+}
+
+function setupApi() {
+  $('#main').innerHTML = '<div class="card"><p>最初の1回だけ：Apps Scriptの「ウェブアプリのURL」（…/exec で終わる）を貼り付けてください。</p><input id="api" placeholder="https://script.google.com/macros/s/…/exec" style="margin-bottom:8px"><button onclick="saveApi()">保存</button></div>';
+  $('#load').textContent = '';
+}
+function saveApi() {
+  const u = $('#api').value.trim();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return alert('…/exec で終わるURLを貼ってください');
+  API = u;
+  try { localStorage.setItem('pachidb_api', u); } catch (e) {}
+  history.replaceState(null, '', '#api=' + encodeURIComponent(u));
+  call('init').then(home);
+}
+
+function fillSel() {
+  $('#mm').innerHTML = D.machines.map(m => `<option ${m.機種 === cur ? 'selected' : ''}>${esc(m.機種)}</option>`).join('') + '<option>その他</option>';
+}
+
+function home() {
+  cur = null;
+  $('#back').style.display = 'none';
+  $('#title').textContent = 'パチスロDB';
+  $('#main').innerHTML = '<input id="q" placeholder="機種名で絞り込み" oninput="list()" style="margin-bottom:10px"><div class="card" id="list"></div><button onclick="newM()">＋ 機種を追加</button>';
+  list(); fillSel();
+}
+
+function list() {
+  const q = ($('#q') || {}).value || '';
+  const ms = D.machines.map((m, i) => [m, i]).filter(([m]) => String(m.機種).includes(q))
+    .sort((a, b) => (b[0].お気に入り ? 1 : 0) - (a[0].お気に入り ? 1 : 0));
+  $('#list').innerHTML = ms.map(([m, i]) =>
+    `<div class="row" onclick="openM(${i})"><span style="flex:1">${m.お気に入り ? '★ ' : ''}${esc(m.機種)}</span><span>›</span></div>`).join('')
+    || '<p class="small">機種がまだありません。下のボタンで追加してください。</p>';
+}
+
+function newM() { const n = prompt('機種名（例：L東京喰種）'); if (n && n.trim()) call('addMachine', n.trim()).then(home); }
+function openM(i) { cur = D.machines[i].機種; show(); }
+function M() { return D.machines.find(x => x.機種 === cur); }
+
+const SITE = {'nana-press.com':'なな徹','chonborista.com':'ちょんぼ','1geki.jp':'一撃','p-gabu.jp':'パチガブ','p-town.dmm.com':'DMM','flick7.net':'flick7','psmaga.com':'psmaga','slolaboratory.com':'すろらぼ','note.com':'note','slopachi-note.com':'スロパチノート','wosaruslot.wpcomstaging.com':'ヲ猿'};
+let OPEN = null;
+function siteName(u) { try { const h = new URL(u).hostname.replace(/^www\./, ''); return SITE[h] || h; } catch (e) { return u; } }
+function pages(b) {
+  return String(b.URL || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => {
+    const i = s.indexOf('|');
+    const url = i >= 0 ? s.slice(i + 1) : s;
+    return { label: i >= 0 ? s.slice(0, i) : siteName(url), url };
+  }).filter(p => /^https?:\/\//.test(p.url));
+}
+function save(b, ps) { return call('pin', b._row, ps.map(p => p.label + '|' + p.url).join('\n')); }
+
+function show() {
+  const m = M(); if (!m) return home();
+  $('#back').style.display = '';
+  $('#title').textContent = cur;
+  BS = D.buttons.filter(b => b.機種 === cur).sort((a, b) => (Number(b.回数) || 0) - (Number(a.回数) || 0));
+  let h = '<div class="srch"><input id="sq" placeholder="調べたいこと（例：CZ画面）" onkeydown="if(event.key===\'Enter\')doSearch()"><button onclick="doSearch()">検索</button></div>';
+  h += '<div class="card">' + (BS.map((b, i) => {
+    const ps = pages(b);
+    let r = '<div class="row">';
+    if (ps.length >= 2) r += `<a class="w" href="#" onclick="OPEN=OPEN===${i}?null:${i};show();return false">${esc(b.言葉)} ${OPEN === i ? '▲' : '▼'}</a><span class="s">${ps.length}件</span>`;
+    else r += `<a class="w" href="${esc(ps[0] ? ps[0].url : searchUrl(b.言葉))}" target="_blank" onclick="bump(${i})">${esc(b.言葉)}</a><span class="s">${ps[0] ? esc(ps[0].label) : '検索'}</span>`;
+    r += `<button class="mini" onclick="addPage(${i})">📌</button><button class="mini" onclick="delB(${b._row})">×</button></div>`;
+    if (ps.length >= 2 && OPEN === i) {
+      r += ps.map((p, j) => `<div class="row" style="padding-left:16px"><a class="w" href="${esc(p.url)}" target="_blank" onclick="bump(${i})">${esc(p.label)}</a><button class="mini" onclick="delPage(${i},${j})">×</button></div>`).join('');
+      r += `<div class="row" style="padding-left:16px"><a class="w" href="${esc(searchUrl(b.言葉))}" target="_blank" onclick="bump(${i})">🔍 検索する</a></div>`;
+    }
+    return r;
+  }).join('') || '<p class="small">まだボタンがありません。上で検索すると自動で増えます。</p>') + '</div>';
+  const ms = D.memos.filter(x => x.機種 === cur).reverse();
+  h += '<h2>メモ</h2><div class="card">' + (ms.map(x =>
+    `<div class="memo"><span class="small">${esc(x.日時)} ${esc(x.種類)}</span><br>${esc(x.本文)} <button class="mini" onclick="delMemo(${x._row})">×</button></div>`).join('')
+    || '<p class="small">メモはまだありません。</p>') + '</div>';
+  h += `<button onclick="call('toggleFav', ${m._row}, '${m.お気に入り ? 1 : ''}').then(show)">${m.お気に入り ? '★ お気に入り解除' : '☆ お気に入り'}</button>`;
+  $('#main').innerHTML = h;
+  fillSel();
+}
+
+function addPage(i) {
+  const b = BS[i];
+  const u = (prompt('「' + b.言葉 + '」に追加するページのURLを貼り付け') || '').trim();
+  if (!u) return;
+  if (!/^https?:\/\//.test(u)) return alert('URLを貼ってください');
+  const name = (prompt('表示名（空ならサイト名）', siteName(u)) || siteName(u)).replace(/[|\n]/g, ' ');
+  OPEN = i;
+  save(b, pages(b).concat([{ label: name, url: u }])).then(show);
+}
+function delPage(i, j) {
+  if (!confirm('このページを外しますか？')) return;
+  const ps = pages(BS[i]); ps.splice(j, 1);
+  save(BS[i], ps).then(show);
+}
+
+function doSearch() {
+  const w = $('#sq').value.trim(); if (!w) return;
+  window.open(searchUrl(w), '_blank');
+  $('#sq').value = '';
+  call('useWord', cur, w).then(show);
+}
+function bump(i) { call('useWord', cur, BS[i].言葉).then(show); }
+function delB(row) { if (confirm('このボタンを消しますか？')) call('deleteRow', 'ボタン', row).then(show); }
+function delMemo(row) { if (confirm('このメモを消しますか？')) call('deleteRow', 'メモ', row).then(show); }
+function sendMemo() {
+  const t = $('#mt').value.trim(); if (!t) return;
+  call('addMemo', $('#mm').value, t).then(() => { $('#mt').value = ''; cur ? show() : home(); });
+}
+
+if (API) call('init').then(home); else setupApi();
+</script>
+</body>
+</html>
