@@ -62,7 +62,7 @@ async function req(fn, a, isPost) {
       : await fetch(API + '?action=' + fn + '&args=' + encodeURIComponent(JSON.stringify(a)));
     const j = await r.json();
     if (j.error) throw new Error(j.error);
-    if (j.machines) D = j;
+    if (j.machines) { D = j; try { localStorage.setItem('pachidb_D', JSON.stringify(j)); } catch (e) {} }
     $('#load').textContent = '';
     return j;
   } catch (e) {
@@ -93,8 +93,20 @@ function home() {
   cur = null;
   $('#back').style.display = 'none';
   $('#title').textContent = 'パチスロDB';
-  $('#main').innerHTML = '<input id="q" placeholder="機種名で絞り込み" oninput="list()" style="margin-bottom:10px"><div class="card" id="list"></div><button onclick="newM()">＋ 機種を追加</button>';
-  list(); fillSel();
+  $('#main').innerHTML = '<div class="card" id="inbox"></div><input id="q" placeholder="機種名で絞り込み" oninput="list()" style="margin-bottom:10px"><div class="card" id="list"></div><button onclick="newM()">＋ 機種を追加</button>';
+  list(); fillSel(); inbox();
+}
+
+const INBOX = '📥置き場';
+function inbox() {
+  const el = $('#inbox'); if (!el) return;
+  const b = D.buttons.find(x => x.機種 === INBOX && x.言葉 === '置き場');
+  if (!b) { el.innerHTML = '<p class="small">📥 置き場を準備中…</p>'; call('useWord', INBOX, '置き場').then(() => { if (!cur) home(); }).catch(() => {}); return; }
+  BS = [b];
+  const ps = pages(b);
+  el.innerHTML = `<div class="row"><b style="flex:1">📥 置き場 <span class="small">${ps.length}件</span></b><button class="mini" onclick="addPage(0)">📌 URL</button><button class="mini" onclick="pickImg(0)">📷 画像</button></div>` +
+    ps.map((p, j) => `<div class="row" style="padding-left:8px"><span class="w" style="font-size:14px">${p.img ? '🖼 ' + esc(p.label) : `<a href="${esc(p.url)}" target="_blank">${esc(p.label)}</a>`}</span><button class="mini" onclick="delPage(0,${j})">×</button></div>`).join('') +
+    (ps.length ? '' : '<p class="small">見つけたページやスクショを、機種も項目も気にせずここに入れてください。あとで「置き場整理して」でClaudeが振り分けます。</p>');
 }
 
 function list() {
@@ -172,11 +184,16 @@ function openViewer(i) {
 function closeViewer() { $('#viewer').style.display = 'none'; show(); }
 
 const IMG = {};
+async function cacheGet(id) { try { const c = await caches.open('pachidb-img'); const r = await c.match('/img/' + id); return r ? await r.text() : null; } catch (e) { return null; } }
+async function cachePut(id, data) { try { const c = await caches.open('pachidb-img'); await c.put('/img/' + id, new Response(data)); } catch (e) {} }
 function loadImgs() {
   document.querySelectorAll('img[data-img]').forEach(el => {
     const id = el.getAttribute('data-img');
     if (IMG[id]) { el.src = IMG[id]; return; }
-    call('getImage', id).then(j => { IMG[id] = j.image; el.src = j.image; }).catch(() => {});
+    cacheGet(id).then(c => {
+      if (c) { IMG[id] = c; el.src = c; return; }
+      call('getImage', id).then(j => { IMG[id] = j.image; el.src = j.image; cachePut(id, j.image); }).catch(() => {});
+    });
   });
 }
 
@@ -191,7 +208,7 @@ function onFile(input) {
   const file = input.files && input.files[0];
   if (!file || PICK === null) return;
   const b = BS[PICK], idx = PICK;
-  const label = (prompt('画像の名前（例：終了画面 一覧）', b.言葉) || b.言葉);
+  const label = b.機種 === INBOX ? '置き場' : (prompt('画像の名前（例：終了画面 一覧）', b.言葉) || b.言葉);
   const rd = new FileReader();
   rd.onload = () => {
     const im = new Image();
@@ -213,7 +230,7 @@ function addPage(i) {
   const u = (prompt('「' + b.言葉 + '」に追加するページのURLを貼り付け') || '').trim();
   if (!u) return;
   if (!/^https?:\/\//.test(u)) return alert('URLを貼ってください');
-  const name = (prompt('表示名（空ならサイト名）', siteName(u)) || siteName(u)).replace(/[|\n]/g, ' ');
+  const name = (b.機種 === INBOX ? siteName(u) : (prompt('表示名（空ならサイト名）', siteName(u)) || siteName(u))).replace(/[|\n]/g, ' ');
   OPEN = i;
   save(b, pages(b).concat([{ label: name, url: u }])).then(show);
 }
@@ -237,7 +254,10 @@ function sendMemo() {
   call('addMemo', $('#mm').value, t).then(() => { $('#mt').value = ''; cur ? show() : home(); });
 }
 
-if (API) call('init').then(home); else setupApi();
+if (API) {
+  try { const c = localStorage.getItem('pachidb_D'); if (c) { D = JSON.parse(c); home(); $('#load').textContent = '更新中…'; } } catch (e) {}
+  call('init').then(() => { if ($('#viewer').style.display === 'block') return; cur ? show() : home(); });
+} else setupApi();
 </script>
 </body>
 </html>
