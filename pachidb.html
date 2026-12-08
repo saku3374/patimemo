@@ -23,12 +23,16 @@ button{font-size:15px;padding:8px 12px;border:1px solid #bbb;background:#fff;bor
 .small{font-size:12px;color:#888}
 h2{font-size:14px;color:#666;margin:4px 0 6px}
 .bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;padding:8px;display:flex;gap:6px}
+#viewer{position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:10;overflow-y:auto;display:none;padding:64px 10px 40px}
+#viewer .vh{position:fixed;top:0;left:0;right:0;background:#fff;border-bottom:1px solid #ddd;padding:10px 12px;display:flex;align-items:center;gap:8px}
+#viewer img{width:100%;border-radius:8px;margin:6px 0 14px;background:#eee;min-height:80px}
 #load{font-size:12px;color:#888}
 </style>
 </head>
 <body>
 <header><button id="back" onclick="home()" style="display:none">←</button><h1 id="title">パチスロDB</h1><span id="load">読み込み中…</span></header>
 <main id="main"></main>
+<div id="viewer"></div>
 <input type="file" id="file" accept="image/*" style="display:none" onchange="onFile(this)">
 <div class="bar">
   <select id="mm" style="width:36%"></select>
@@ -129,10 +133,12 @@ function show() {
     const ps = pages(b);
     const list = ps.length >= 2 || ps.some(p => p.img);
     let r = '<div class="row">';
-    if (list) r += `<a class="w" href="#" onclick="OPEN=OPEN===${i}?null:${i};show();return false">${esc(b.言葉)} ${OPEN === i ? '▲' : '▼'}</a><span class="s">${ps.length}件</span>`;
+    const hasImg = ps.some(p => p.img);
+    if (hasImg) r += `<a class="w" href="#" onclick="openViewer(${i});return false">${esc(b.言葉)}</a><span class="s">🖼${ps.filter(p => p.img).length}</span>`;
+    else if (list) r += `<a class="w" href="#" onclick="OPEN=OPEN===${i}?null:${i};show();return false">${esc(b.言葉)} ${OPEN === i ? '▲' : '▼'}</a><span class="s">${ps.length}件</span>`;
     else r += `<a class="w" href="${esc(ps[0] ? ps[0].url : searchUrl(b.言葉))}" target="_blank" onclick="bump(${i})">${esc(b.言葉)}</a><span class="s">${ps[0] ? esc(ps[0].label) : '検索'}</span>`;
     r += `<button class="mini" onclick="addPage(${i})">📌</button><button class="mini" onclick="pickImg(${i})">📷</button><button class="mini" onclick="delB(${b._row})">×</button></div>`;
-    if (list && OPEN === i) {
+    if (list && OPEN === i && !hasImg) {
       r += ps.map((p, j) => p.img
         ? `<div style="padding:8px 0 8px 16px;border-bottom:1px solid #eee"><div class="small" style="display:flex;justify-content:space-between;align-items:center">${esc(p.label)}<button class="mini" onclick="delPage(${i},${j})">×</button></div><img data-img="${esc(p.img)}" style="width:100%;border-radius:8px;margin-top:6px;background:#eee;min-height:60px" alt=""></div>`
         : `<div class="row" style="padding-left:16px"><a class="w" href="${esc(p.url)}" target="_blank" onclick="bump(${i})">${esc(p.label)}</a><button class="mini" onclick="delPage(${i},${j})">×</button></div>`).join('');
@@ -149,6 +155,21 @@ function show() {
   fillSel();
   loadImgs();
 }
+
+function openViewer(i) {
+  const b = BS[i], ps = pages(b);
+  let v = `<div class="vh"><b style="flex:1;font-size:17px">${esc(b.言葉)}</b><button onclick="closeViewer()">✕ 閉じる</button></div>`;
+  v += ps.filter(p => p.img).map(p => `<div class="small">${esc(p.label)}</div><img data-img="${esc(p.img)}" alt="">`).join('');
+  v += '<div class="card">' + ps.map((p, j) => p.img
+    ? `<div class="row"><span class="w">🖼 ${esc(p.label)}</span><button class="mini" onclick="closeViewer();delPage(${i},${j})">×</button></div>`
+    : `<div class="row"><a class="w" href="${esc(p.url)}" target="_blank">${esc(p.label)}</a><button class="mini" onclick="closeViewer();delPage(${i},${j})">×</button></div>`).join('')
+    + `<div class="row"><a class="w" href="${esc(searchUrl(b.言葉))}" target="_blank">🔍 検索する</a></div></div>`;
+  const el = $('#viewer');
+  el.innerHTML = v; el.style.display = 'block'; el.scrollTop = 0;
+  loadImgs();
+  call('useWord', cur, b.言葉).catch(() => {});
+}
+function closeViewer() { $('#viewer').style.display = 'none'; show(); }
 
 const IMG = {};
 function loadImgs() {
