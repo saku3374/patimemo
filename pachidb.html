@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>パチスロDB</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -303,6 +304,21 @@ function sendMemo() {
   const t = $('#mt').value.trim(); if (!t) return;
   call('addMemo', $('#mm').value, t).then(() => { $('#mt').value = ''; cur ? show() : home(); });
 }
+
+const APP_VER = '8';
+async function checkUpdate() {
+  try {
+    const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
+    const m = (await r.text()).match(/const APP_VER = '(\d+)'/);
+    if (!m || m[1] === APP_VER) return;
+    const key = 'pachidb_upd_' + m[1];
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+    location.replace(location.pathname + '?v=' + m[1] + location.hash);
+  } catch (e) {}
+}
+setTimeout(checkUpdate, 500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 
 if (API) {
   try { const c = localStorage.getItem('pachidb_D'); if (c) { D = JSON.parse(c); home(); $('#load').textContent = '更新中…'; } } catch (e) {}
