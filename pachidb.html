@@ -26,6 +26,9 @@ h2{font-size:14px;color:#666;margin:4px 0 6px}
 #viewer{position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:10;overflow-y:auto;display:none;padding:64px 10px 40px}
 #viewer .vh{position:fixed;top:0;left:0;right:0;background:#fff;border-bottom:1px solid #ddd;padding:10px 12px;display:flex;align-items:center;gap:8px}
 #viewer img{width:100%;border-radius:8px;margin:6px 0 14px;background:#eee;min-height:80px}
+.top2{display:flex;gap:8px;margin-bottom:12px}
+.top2 a{flex:1;text-align:center;padding:14px 0;border-radius:10px;background:#185FA5;color:#fff;font-size:17px;font-weight:600;text-decoration:none}
+.top2 a+a{background:#0F6E56}
 #load{font-size:12px;color:#888}
 </style>
 </head>
@@ -43,6 +46,7 @@ h2{font-size:14px;color:#666;margin:4px 0 6px}
 let D = {machines:[], buttons:[], memos:[]}, cur = null, BS = [];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOPSITES = [['一撃', '1geki.jp'], ['ちょんぼりすた', 'chonborista.com']];
 const searchUrl = w => 'https://search.yahoo.co.jp/search?p=' + encodeURIComponent(cur + ' ' + w);
 
 let API = '';
@@ -139,8 +143,14 @@ function show() {
   const m = M(); if (!m) return home();
   $('#back').style.display = '';
   $('#title').textContent = cur;
-  BS = D.buttons.filter(b => b.機種 === cur).sort((a, b) => (Number(b.回数) || 0) - (Number(a.回数) || 0));
-  let h = '<div class="srch"><input id="sq" placeholder="調べたいこと（例：CZ画面）" onkeydown="if(event.key===\'Enter\')doSearch()"><button onclick="doSearch()">検索</button></div>';
+  BS = D.buttons.filter(b => b.機種 === cur && !String(b.言葉).startsWith('@')).sort((a, b) => (Number(b.回数) || 0) - (Number(a.回数) || 0));
+  let h = '<div class="top2">' + TOPSITES.map(([name, dom]) => {
+    const reg = D.buttons.find(b => b.機種 === cur && b.言葉 === '@' + name);
+    const u = reg && /^https?:\/\//.test(String(reg.URL).split('|').pop()) ? String(reg.URL).split('|').pop()
+      : 'https://duckduckgo.com/?q=' + encodeURIComponent('\\' + cur + ' site:' + dom);
+    return `<a href="${esc(u)}" target="_blank">${esc(name)}</a>`;
+  }).join('') + '</div>';
+  h += '<div class="srch"><input id="sq" placeholder="調べたいこと（例：CZ画面）" onkeydown="if(event.key===\'Enter\')doSearch()"><button onclick="doSearch()">検索</button></div>';
   h += '<div class="card">' + (BS.map((b, i) => {
     const ps = pages(b);
     const list = ps.length >= 2 || ps.some(p => p.img);
