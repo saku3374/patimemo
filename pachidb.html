@@ -29,6 +29,9 @@ h2{font-size:14px;color:#666;margin:4px 0 6px}
 .top2{display:flex;gap:8px;margin-bottom:12px}
 .top2 a{flex:1;text-align:center;padding:14px 0;border-radius:10px;background:#185FA5;color:#fff;font-size:17px;font-weight:600;text-decoration:none}
 .top2 a+a{background:#0F6E56}
+.tplbar{display:flex;gap:8px;margin-bottom:12px}
+.tplbar .tplbtn{flex:1;font-size:16px;padding:12px 0;font-weight:600}
+#tpltx{width:100%;min-height:60vh;font-size:15px;box-sizing:border-box;padding:8px;border:1px solid #ccc;border-radius:8px}
 #load{font-size:12px;color:#888}
 </style>
 </head>
@@ -150,6 +153,7 @@ function show() {
       : 'https://duckduckgo.com/?q=' + encodeURIComponent('\\' + cur + ' site:' + dom);
     return `<a href="${esc(u)}" target="_blank">${esc(name)}</a>`;
   }).join('') + '</div>';
+  h += '<div class="tplbar"><button class="tplbtn" onclick="copyTpl()">📋 稼働まとめテンプレ</button><button onclick="editTpl()">編集</button></div>';
   h += '<div class="srch"><input id="sq" placeholder="調べたいこと（例：CZ画面）" onkeydown="if(event.key===\'Enter\')doSearch()"><button onclick="doSearch()">検索</button></div>';
   h += '<div class="card">' + (BS.map((b, i) => {
     const ps = pages(b);
@@ -192,6 +196,42 @@ function openViewer(i) {
   call('useWord', cur, b.言葉).catch(() => {});
 }
 function closeViewer() { $('#viewer').style.display = 'none'; show(); }
+
+function getTpl() { return D.buttons.find(b => b.機種 === cur && b.言葉 === '@テンプレ'); }
+function flash(msg) { $('#load').textContent = msg; setTimeout(() => { if ($('#load').textContent === msg) $('#load').textContent = ''; }, 2000); }
+function copyText(t) {
+  try { navigator.clipboard.writeText(t).then(() => flash('✅ コピーしました'), () => editTpl()); }
+  catch (e) { editTpl(); }
+}
+function saveTpl(text) {
+  const t = getTpl();
+  if (t) return post('pin', t._row, text);
+  return call('useWord', cur, '@テンプレ').then(() => { const n = getTpl(); return n ? post('pin', n._row, text) : null; });
+}
+function copyTpl() {
+  const t = getTpl();
+  if (t && String(t.URL || '').trim()) return copyText(String(t.URL));
+  const m = D.memos.filter(x => x.機種 === cur && /フォーマット|テンプレ/.test(String(x.本文))).pop();
+  if (m && confirm('メモにあるフォーマットを、この機種のテンプレにしますか？')) {
+    copyText(String(m.本文));
+    saveTpl(String(m.本文)).then(() => show());
+    return;
+  }
+  editTpl();
+}
+function editTpl() {
+  const t = getTpl();
+  const el = $('#viewer');
+  el.innerHTML = `<div class="vh"><b style="flex:1;font-size:17px">📋 ${esc(cur)} テンプレ</b><button onclick="closeViewer()">✕</button></div>` +
+    `<p class="small">稼働まとめの定型文を貼り付けて「保存」。次からは📋を押すだけでコピーされます。</p>` +
+    `<textarea id="tpltx">${esc(t ? t.URL : '')}</textarea>` +
+    `<div style="display:flex;gap:8px;margin-top:8px"><button style="flex:1" onclick="doSaveTpl()">保存</button><button style="flex:1" onclick="copyText($('#tpltx').value)">コピー</button></div>`;
+  el.style.display = 'block'; el.scrollTop = 0;
+}
+function doSaveTpl() {
+  const v = $('#tpltx').value;
+  saveTpl(v).then(() => { flash('✅ 保存しました'); closeViewer(); });
+}
 
 const IMG = {};
 async function cacheGet(id) { try { const c = await caches.open('pachidb-img'); const r = await c.match('/img/' + id); return r ? await r.text() : null; } catch (e) { return null; } }
