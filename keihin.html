@@ -1,0 +1,1521 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5f7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1116" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="景品交換" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
+    <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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" />
+    <title>景品交換計算</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --surface-2: #eceef2;
+        --ink: #14181f;
+        --muted: #5b6472;
+        --line: #dde1e8;
+        --navy: #16213a;
+        --navy-2: #1d2947;
+        --gold: #c98a1b;
+        --gold-bright: #e8b34b;
+        --gold-ink: #1a1405;
+        --green: #117a45;
+        --green-bg: #e2f2e8;
+        --warn: #b3261e;
+        --warn-bg: #fbe9e7;
+        --result-ink: #f7f8fa;
+        --result-muted: #b9c2d4;
+        --result-line: rgba(255, 255, 255, 0.16);
+        --shadow: 0 8px 24px rgba(20, 24, 31, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1116;
+          --surface: #171c24;
+          --surface-2: #212833;
+          --ink: #f2f4f8;
+          --muted: #a7b0bf;
+          --line: #2a323f;
+          --navy: #1d2947;
+          --navy-2: #24335a;
+          --gold: #e3aa3c;
+          --gold-bright: #f0c05e;
+          --green: #4cc38a;
+          --green-bg: #14301f;
+          --warn: #ff8a80;
+          --warn-bg: #3a1d1a;
+          --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+      body, button, input, select, summary, a { touch-action: manipulation; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+        line-height: 1.45;
+        padding-bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      button, input, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .wrap { max-width: 560px; margin: 0 auto; padding: 0 14px; }
+
+      /* ---------- mode switch: slot / pachinko ---------- */
+      .mode-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        margin-bottom: 12px;
+        padding: 4px;
+        border-radius: 14px;
+        background: var(--navy);
+      }
+      .mode-btn {
+        min-height: 48px;
+        border: 0;
+        border-radius: 11px;
+        background: transparent;
+        color: var(--result-muted);
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        padding: 4px 2px;
+      }
+      .mode-btn[aria-pressed="true"] {
+        background: var(--gold-bright);
+        color: var(--gold-ink);
+      }
+      .rate-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+      /* ---------- sticky header: rate + tabs ---------- */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg);
+        padding: 12px 0 10px;
+      }
+      .rate-label {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin: 0 2px 7px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .rate-label span:last-child { color: var(--muted); font-weight: 500; letter-spacing: 0; }
+      .rate-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+      }
+      .rate-btn {
+        min-height: 52px;
+        border: 1.5px solid var(--line);
+        border-radius: 13px;
+        background: var(--surface);
+        font-size: 19px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        padding: 4px 2px;
+      }
+      .rate-btn small { font-size: 12px; font-weight: 700; margin-left: 1px; }
+      .rate-btn[aria-pressed="true"] {
+        background: var(--gold-bright);
+        border-color: var(--gold-bright);
+        color: var(--gold-ink);
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 4px;
+        margin-top: 10px;
+        padding: 4px;
+        border-radius: 13px;
+        background: var(--surface-2);
+      }
+      .tab-btn {
+        min-height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 14.5px;
+        font-weight: 700;
+        padding: 4px 1px;
+        white-space: nowrap;
+      }
+      .tab-btn[aria-selected="true"] {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 1px 5px rgba(20, 24, 31, 0.14);
+      }
+
+      /* ---------- panels ---------- */
+      .panel { padding-top: 6px; }
+      .panel[hidden] { display: none; }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 8px 2px 9px;
+      }
+      .section-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+      .section-head .current {
+        font-size: 20px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .amount-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 7px;
+      }
+      .amount-btn {
+        min-height: 48px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        font-size: 16px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        padding: 4px 1px;
+      }
+      .amount-btn[aria-pressed="true"] {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .amount-btn[aria-pressed="true"] { background: var(--gold-bright); border-color: var(--gold-bright); color: var(--gold-ink); }
+      }
+      .stepper-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin-top: 7px;
+      }
+      .stepper-btn {
+        min-height: 44px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .stepper-btn:disabled { opacity: 0.35; cursor: default; }
+
+      /* ---------- result card ---------- */
+      .result-card {
+        margin-top: 14px;
+        border-radius: 20px;
+        background: var(--navy);
+        color: var(--result-ink);
+        padding: 18px 18px 8px;
+        box-shadow: var(--shadow);
+      }
+      .result-card .card-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: var(--result-muted);
+      }
+      .badge {
+        flex: none;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0;
+      }
+      .badge-ok { background: var(--green-bg); color: var(--green); }
+      .badge-warn { background: var(--warn-bg); color: var(--warn); }
+      .big-number {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 6px;
+        margin: 2px 0 8px;
+        font-variant-numeric: tabular-nums;
+      }
+      .big-number .num {
+        font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+        font-size: clamp(56px, 17vw, 76px);
+        font-weight: 800;
+        line-height: 1.18;
+        letter-spacing: -0.01em;
+        color: var(--gold-bright);
+      }
+      .big-number .unit { font-size: 22px; font-weight: 800; }
+      .combo-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 7px;
+        margin: 6px 0 14px;
+      }
+      .combo-pill {
+        border: 1px solid var(--result-line);
+        border-radius: 999px;
+        padding: 6px 11px;
+        font-size: 15px;
+        white-space: nowrap;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .combo-pill b { color: var(--gold-bright); font-size: 17px; }
+      .combo-pill.zero { opacity: 0.45; }
+      .detail-rows { border-top: 1px solid var(--result-line); }
+      .detail-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 2px;
+        border-bottom: 1px solid var(--result-line);
+        font-size: 15px;
+      }
+      .detail-row:last-child { border-bottom: 0; }
+      .detail-row .k { color: var(--result-muted); font-weight: 600; }
+      .detail-row .v { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .detail-row.emphasis .k { color: var(--result-ink); font-weight: 800; }
+      .detail-row.emphasis .v { font-size: 21px; font-weight: 800; }
+      .detail-row .v .sen-zero { color: #4cc38a; }
+      .detail-row .v .sen-many { color: #ff8a80; }
+
+      .empty-box, .notice-box {
+        margin-top: 14px;
+        border: 1.5px dashed var(--line);
+        border-radius: 16px;
+        background: var(--surface);
+        padding: 22px 18px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .notice-box { border-style: solid; color: var(--ink); text-align: left; }
+      .notice-box .notice-title { font-weight: 800; font-size: 17px; margin-bottom: 4px; }
+      .notice-box .notice-num {
+        font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold);
+      }
+
+      /* ---------- held medals ---------- */
+      .held-input-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+        padding: 6px 16px;
+      }
+      .held-input-row input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        font-size: 34px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        padding: 8px 0;
+        min-height: 56px;
+      }
+      .held-input-row input:focus { outline: none; }
+      .held-input-row:focus-within { border-color: var(--gold); }
+      .held-input-row .unit { font-size: 18px; font-weight: 800; color: var(--muted); }
+      .quick-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 7px;
+        margin-top: 7px;
+      }
+      .quick-btn {
+        min-height: 44px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        padding: 4px 1px;
+      }
+      .compare-card {
+        margin-top: 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 20px;
+        background: var(--surface);
+        padding: 16px 18px 6px;
+      }
+      .compare-card .card-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 15px;
+        font-weight: 800;
+        margin-bottom: 4px;
+      }
+      .compare-card .detail-rows { border-top: 0; }
+      .compare-card .detail-row { border-bottom: 1px solid var(--line); }
+      .compare-card .detail-row:last-child { border-bottom: 0; }
+      .compare-card .detail-row .k { color: var(--muted); }
+      .compare-card .detail-row.emphasis .k { color: var(--ink); }
+      .diff-line {
+        margin: 12px 2px 0;
+        font-size: 14px;
+        color: var(--muted);
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .diff-line b { color: var(--ink); }
+
+      /* ---------- quick table ---------- */
+      .table-head, .table-row {
+        display: grid;
+        grid-template-columns: 64px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+      }
+      .table-head {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        padding-top: 4px;
+        padding-bottom: 6px;
+      }
+      .table-head .th-medals, .table-head .th-net { text-align: right; }
+      .table-body {
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .table-row {
+        width: 100%;
+        min-height: 56px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        background: transparent;
+        text-align: left;
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+      .table-row:last-child { border-bottom: 0; }
+      .table-row:active { background: var(--surface-2); }
+      .table-row .t-target { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .table-row .t-medals { text-align: right; font-variant-numeric: tabular-nums; }
+      .table-row .t-medals .m-num { font-size: 21px; font-weight: 800; }
+      .table-row .t-medals .m-unit { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+      .table-row .t-medals .m-combo { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+      .table-row .t-net { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .table-row .t-net .n-num { font-size: 15px; font-weight: 700; }
+      .table-row .t-net .n-coin { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+      .table-note { margin: 10px 2px 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+
+      /* ---------- prize counts ---------- */
+      .prize-card {
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 20px;
+        padding: 6px 16px;
+      }
+      .prize-row {
+        display: grid;
+        grid-template-columns: 1fr 52px 76px 52px;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .prize-row:last-child { border-bottom: 0; }
+      .prize-row .p-label { font-size: 17px; font-weight: 800; }
+      .prize-row .p-price { display: block; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .prize-step {
+        min-height: 52px;
+        border: 1.5px solid var(--line);
+        border-radius: 13px;
+        background: var(--surface-2);
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .prize-step:disabled { opacity: 0.35; cursor: default; }
+      .prize-count {
+        width: 100%;
+        min-height: 52px;
+        border: 1.5px solid var(--line);
+        border-radius: 13px;
+        background: var(--bg);
+        text-align: center;
+        font-size: 26px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        padding: 4px 2px;
+      }
+      .prize-count:focus { outline: none; border-color: var(--gold); }
+      .prize-clear-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+      .prize-clear {
+        min-height: 40px;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 4px 8px;
+      }
+      .big-number .num.yen { font-size: clamp(48px, 15vw, 68px); }
+
+      /* ---------- settings ---------- */
+      details.settings {
+        margin-top: 22px;
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+      }
+      details.settings summary {
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 16px;
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+        list-style: none;
+      }
+      details.settings summary::-webkit-details-marker { display: none; }
+      details.settings summary .chev { color: var(--muted); font-size: 13px; font-weight: 700; }
+      .settings-body { padding: 2px 16px 16px; border-top: 1px solid var(--line); }
+      .settings-group-title {
+        margin: 16px 0 8px;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--muted);
+        letter-spacing: 0.04em;
+      }
+      .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .settings-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+      .settings-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+      .field input, .field select {
+        width: 100%;
+        min-height: 48px;
+        border: 1.5px solid var(--line);
+        border-radius: 11px;
+        background: var(--bg);
+        padding: 6px 10px;
+        font-size: 16px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .seg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+      .seg-btn {
+        min-height: 48px;
+        border: 1.5px solid var(--line);
+        border-radius: 11px;
+        background: var(--bg);
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .seg-btn[aria-pressed="true"] {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .seg-btn[aria-pressed="true"] { background: var(--gold-bright); border-color: var(--gold-bright); color: var(--gold-ink); }
+      }
+      .settings-error {
+        display: none;
+        margin-top: 14px;
+        border-radius: 11px;
+        background: var(--warn-bg);
+        color: var(--warn);
+        padding: 10px 13px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .settings-error.show { display: block; }
+      .reset-btn {
+        width: 100%;
+        min-height: 48px;
+        margin-top: 16px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: transparent;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      footer {
+        margin: 18px 4px 0;
+        font-size: 12.5px;
+        color: var(--muted);
+        text-align: center;
+      }
+      details.home-help { margin-top: 12px; }
+      .home-help-body { padding: 12px 16px 14px; border-top: 1px solid var(--line); font-size: 14.5px; }
+      .home-help-body ol { margin: 0; padding-left: 1.4em; }
+      .home-help-body li { margin: 6px 0; }
+      .home-help-body p { margin: 10px 0 0; color: var(--muted); }
+      @media (min-width: 700px) {
+        .wrap { padding: 0 20px; }
+        header { padding-top: 20px; }
+      }
+
+      /* ---------- home-screen widget ---------- */
+      .widget { display: none; }
+      html[data-hatch-view="widget"],
+      html[data-hatch-view="widget"] body { height: 100%; overflow: hidden; }
+      html[data-hatch-view="widget"] body { padding-bottom: 0; }
+      html[data-hatch-view="widget"] .wrap { display: none; }
+      html[data-hatch-view="widget"] .widget {
+        display: flex;
+        height: 100dvh;
+        padding: 24px;
+      }
+      .widget-main {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+      }
+      .widget h1 {
+        margin: 0;
+        font-size: 22px;
+        line-height: 28px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+      }
+      .widget h1::before {
+        content: "";
+        display: block;
+        width: 28px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--gold-bright);
+        margin-bottom: 10px;
+      }
+      .widget-sub {
+        margin: 2px 0 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .widget-focal { margin-top: auto; }
+      .widget-focal-label {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--muted);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .widget-focal-value {
+        font-size: 30px;
+        line-height: 34px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .widget-focal-value .unit { font-size: 16px; font-weight: 700; margin-left: 2px; }
+      .widget-rows { display: none; }
+      .widget-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        border-top: 1px solid var(--line);
+        font-variant-numeric: tabular-nums;
+      }
+      .widget-row:first-child { border-top: 0; }
+      .widget-row .w-amount { color: var(--muted); font-weight: 600; white-space: nowrap; }
+      .widget-row .w-medals { font-weight: 700; white-space: nowrap; }
+      .widget-note { display: none; }
+
+      /* medium: identity + focal on the left, quick table on the right */
+      html[data-hatch-size="medium"] .widget { gap: 22px; }
+      html[data-hatch-size="medium"] .widget-main { flex: 0 0 136px; }
+      html[data-hatch-size="medium"] .widget-rows {
+        display: block;
+        flex: 1;
+        align-self: center;
+        min-width: 0;
+      }
+      html[data-hatch-size="medium"] .widget-row {
+        padding: 4px 0;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      html[data-hatch-size="medium"] .widget-row .w-medals { font-size: 16px; }
+
+      /* large: bigger focal value over the quick table */
+      html[data-hatch-size="large"] .widget { flex-direction: column; }
+      html[data-hatch-size="large"] .widget-main { flex: none; }
+      html[data-hatch-size="large"] .widget-focal { margin-top: 12px; }
+      html[data-hatch-size="large"] .widget-focal-value { font-size: 48px; line-height: 52px; }
+      html[data-hatch-size="large"] .widget-focal-value .unit { font-size: 22px; }
+      html[data-hatch-size="large"] .widget-rows { display: block; margin-top: 14px; }
+      html[data-hatch-size="large"] .widget-row {
+        padding: 5px 0;
+        font-size: 16px;
+        line-height: 22px;
+      }
+      html[data-hatch-size="large"] .widget-note {
+        display: block;
+        margin: auto 0 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      /* watch: keep the name and the one number, inside the circle */
+      html[data-hatch-size="watch"] .widget,
+      html[data-hatch-size="watch_round"] .widget { padding: 28px 24px; }
+      html[data-hatch-size="watch_round"] .widget { padding: 34px 30px; }
+      html[data-hatch-size="watch"] .widget-sub,
+      html[data-hatch-size="watch_round"] .widget-sub { display: none; }
+      html[data-hatch-size="watch"] .widget h1,
+      html[data-hatch-size="watch_round"] .widget h1 { font-size: 18px; line-height: 22px; }
+      html[data-hatch-size="watch"] .widget-focal-value,
+      html[data-hatch-size="watch_round"] .widget-focal-value { font-size: 26px; line-height: 30px; }
+    </style>
+  </head>
+  <body>
+    <section class="widget" aria-label="景品交換計算">
+      <div class="widget-main">
+        <h1>景品交換</h1>
+        <p class="widget-sub">千円札なしで計算</p>
+        <div class="widget-focal">
+          <div class="widget-focal-label">5万円・52枚交換</div>
+          <div class="widget-focal-value">2,678<span class="unit">枚</span></div>
+        </div>
+      </div>
+      <div class="widget-rows" aria-label="52枚交換の早見表">
+        <div class="widget-row"><span class="w-amount">1万円</span><span class="w-medals">546枚</span></div>
+        <div class="widget-row"><span class="w-amount">3万円</span><span class="w-medals">1,612枚</span></div>
+        <div class="widget-row"><span class="w-amount">5万円</span><span class="w-medals">2,678枚</span></div>
+        <div class="widget-row"><span class="w-amount">10万円</span><span class="w-medals">5,330枚</span></div>
+      </div>
+      <p class="widget-note">タップで計算を開く</p>
+    </section>
+    <div class="wrap">
+      <header>
+        <div class="mode-row" id="modeRow" role="group" aria-label="スロット／パチンコ切り替え">
+          <button class="mode-btn" id="mode-slot" type="button" aria-pressed="true">スロット</button>
+          <button class="mode-btn" id="mode-pachi" type="button" aria-pressed="false">パチンコ</button>
+        </div>
+        <div class="rate-label" id="rateLabel"><span>交換率</span><span id="ratePerLabel">1,000円あたり</span></div>
+        <div class="rate-row" id="rateRow" role="group" aria-label="交換率"></div>
+        <div class="tabs" role="tablist" aria-label="計算方法">
+          <button class="tab-btn" id="tab-target" role="tab" aria-selected="true" aria-controls="panel-target">金額から</button>
+          <button class="tab-btn" id="tab-held" role="tab" aria-selected="false" aria-controls="panel-held">持ち枚数</button>
+          <button class="tab-btn" id="tab-prize" role="tab" aria-selected="false" aria-controls="panel-prize">景品から</button>
+          <button class="tab-btn" id="tab-table" role="tab" aria-selected="false" aria-controls="panel-table">早見表</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- ① 金額から -->
+        <section class="panel" id="panel-target" role="tabpanel" aria-labelledby="tab-target">
+          <div class="section-head">
+            <h2>受け取りたい金額</h2>
+            <span class="current" id="targetCurrent"></span>
+          </div>
+          <div class="amount-grid" id="amountGrid" role="group" aria-label="受け取りたい金額"></div>
+          <div class="stepper-row">
+            <button class="stepper-btn" id="targetMinus" type="button">− 1万円</button>
+            <button class="stepper-btn" id="targetPlus" type="button">＋ 1万円</button>
+          </div>
+          <div id="targetResult" aria-live="polite"></div>
+        </section>
+
+        <!-- ② 持ち枚数から -->
+        <section class="panel" id="panel-held" role="tabpanel" aria-labelledby="tab-held" hidden>
+          <div class="section-head"><h2 id="heldTitle">持ちメダル・貯メダル</h2></div>
+          <div class="held-input-row">
+            <input id="heldInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" aria-label="持ちメダル枚数" />
+            <span class="unit" id="heldUnit">枚</span>
+          </div>
+          <div class="quick-row" id="quickRow"></div>
+          <div id="heldResult" aria-live="polite"></div>
+        </section>
+
+
+        <!-- ③ 景品から -->
+        <section class="panel" id="panel-prize" role="tabpanel" aria-labelledby="tab-prize" hidden>
+          <div class="section-head"><h2>景品の個数</h2></div>
+          <div class="prize-card" id="prizeCard">
+            <div class="prize-row">
+              <span class="p-label">大景品<span class="p-price" id="priceLarge"></span></span>
+              <button class="prize-step" type="button" data-prize="a" data-delta="-1" aria-label="大景品を1個減らす">−</button>
+              <input class="prize-count" id="countLarge" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="大景品の個数" />
+              <button class="prize-step" type="button" data-prize="a" data-delta="1" aria-label="大景品を1個増やす">＋</button>
+            </div>
+            <div class="prize-row">
+              <span class="p-label">中景品<span class="p-price" id="priceMedium"></span></span>
+              <button class="prize-step" type="button" data-prize="b" data-delta="-1" aria-label="中景品を1個減らす">−</button>
+              <input class="prize-count" id="countMedium" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="中景品の個数" />
+              <button class="prize-step" type="button" data-prize="b" data-delta="1" aria-label="中景品を1個増やす">＋</button>
+            </div>
+            <div class="prize-row">
+              <span class="p-label">小景品<span class="p-price" id="priceSmall"></span></span>
+              <button class="prize-step" type="button" data-prize="c" data-delta="-1" aria-label="小景品を1個減らす">−</button>
+              <input class="prize-count" id="countSmall" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="小景品の個数" />
+              <button class="prize-step" type="button" data-prize="c" data-delta="1" aria-label="小景品を1個増やす">＋</button>
+            </div>
+          </div>
+          <div class="prize-clear-row"><button class="prize-clear" id="prizeClear" type="button">クリア</button></div>
+          <div id="prizeResult" aria-live="polite"></div>
+        </section>
+
+        <!-- ④ 早見表 -->
+        <section class="panel" id="panel-table" role="tabpanel" aria-labelledby="tab-table" hidden>
+          <div class="section-head">
+            <h2>早見表</h2>
+            <span class="current" id="tableRate"></span>
+          </div>
+          <div class="table-head" aria-hidden="true">
+            <span>希望額</span>
+            <span class="th-medals" id="tableUnitHead">必要枚数・景品</span>
+            <span class="th-net">受取額</span>
+          </div>
+          <div class="table-body" id="tableBody"></div>
+          <p class="table-note">行をタップすると、その金額の詳しい計算を表示します</p>
+        </section>
+
+        <!-- 設定 -->
+        <details class="settings" id="settingsBox">
+          <summary>設定<span class="chev">交換率・景品・手数料 ▾</span></summary>
+          <div class="settings-body">
+            <div class="settings-group-title">スロット交換率（1,000円あたりの枚数）</div>
+            <div class="settings-grid cols-4">
+              <div class="field"><label for="rateInput0">ボタン1</label><input id="rateInput0" aria-label="交換率ボタン1" type="number" inputmode="decimal" step="0.5" min="1" /></div>
+              <div class="field"><label for="rateInput1">ボタン2</label><input id="rateInput1" aria-label="交換率ボタン2" type="number" inputmode="decimal" step="0.5" min="1" /></div>
+              <div class="field"><label for="rateInput2">ボタン3</label><input id="rateInput2" aria-label="交換率ボタン3" type="number" inputmode="decimal" step="0.5" min="1" /></div>
+              <div class="field"><label for="rateInput3">ボタン4</label><input id="rateInput3" aria-label="交換率ボタン4" type="number" inputmode="decimal" step="0.5" min="1" /></div>
+            </div>
+
+            <div class="settings-group-title">パチンコ交換率（100円あたりの玉数）</div>
+            <div class="settings-grid cols-3">
+              <div class="field"><label for="pachiRateInput0">ボタン1</label><input id="pachiRateInput0" aria-label="パチンコ交換率ボタン1" type="number" inputmode="decimal" step="0.5" min="1" /></div>
+              <div class="field"><label for="pachiRateInput1">ボタン2</label><input id="pachiRateInput1" aria-label="パチンコ交換率ボタン2" type="number" inputmode="decimal" step="0.5" min="1" /></div>
+              <div class="field"><label for="pachiRateInput2">ボタン3</label><input id="pachiRateInput2" aria-label="パチンコ交換率ボタン3" type="number" inputmode="decimal" step="0.5" min="1" /></div>
+            </div>
+
+            <div class="settings-group-title">景品の金額（円）</div>
+            <div class="settings-grid cols-3">
+              <div class="field"><label for="prizeLarge">大景品</label><input id="prizeLarge" aria-label="大景品の金額" type="number" inputmode="numeric" step="100" min="10" /></div>
+              <div class="field"><label for="prizeMedium">中景品</label><input id="prizeMedium" aria-label="中景品の金額" type="number" inputmode="numeric" step="100" min="10" /></div>
+              <div class="field"><label for="prizeSmall">小景品</label><input id="prizeSmall" aria-label="小景品の金額" type="number" inputmode="numeric" step="100" min="10" /></div>
+            </div>
+
+            <div class="settings-group-title">換金手数料</div>
+            <div class="settings-grid">
+              <div class="field"><label for="feePercent">手数料率（％）</label><input id="feePercent" aria-label="手数料率" type="number" inputmode="decimal" step="0.1" min="0" max="99" /></div>
+              <div class="field">
+                <label for="feeRounding">手数料の端数</label>
+                <select id="feeRounding" aria-label="手数料の端数">
+                  <option value="round">四捨五入</option>
+                  <option value="floor">切り捨て</option>
+                  <option value="ceil">切り上げ</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="payoutUnit">受取額の端数</label>
+                <select id="payoutUnit" aria-label="受取額の端数">
+                  <option value="1">1円単位</option>
+                  <option value="10">10円未満切り捨て</option>
+                  <option value="100">100円未満切り捨て</option>
+                </select>
+              </div>
+              <div class="field">
+                <label id="goSenLabel">五千円札の払い出し</label>
+                <div class="seg-row" role="group" aria-labelledby="goSenLabel">
+                  <button class="seg-btn" id="goSenOff" type="button" aria-pressed="true">なし</button>
+                  <button class="seg-btn" id="goSenOn" type="button" aria-pressed="false">あり</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-error" id="settingsError" role="alert"></div>
+            <button class="reset-btn" id="resetSettings" type="button">初期設定に戻す</button>
+          </div>
+        </details>
+
+        <details class="settings home-help">
+          <summary>ホーム画面に置く<span class="chev">置き方 ▾</span></summary>
+          <div class="home-help-body">
+            <ol>
+              <li>iPhoneのホーム画面の空きを長押し →「編集」→「ウィジェットを追加」</li>
+              <li>Muse →「Space」を小サイズで追加</li>
+              <li>追加したウィジェットを長押し →「ウィジェットを編集」→「景品交換枚数計算」を選ぶ</li>
+            </ol>
+            <p>ホーム画面のアイコン代わりに置けます。タップするとこの計算がすぐ開きます。</p>
+          </div>
+        </details>
+
+        <footer>計算上の受取額です。交換所の端数処理によって実際の受取額と異なる場合があります。</footer>
+      </main>
+    </div>
+
+    <script>
+      "use strict";
+
+      var DEFAULTS = {
+        rates: [51.5, 52, 60, 70],
+        rateIndex: 1,
+        pachiRates: [28, 33, 35],
+        pachiRateIndex: 0,
+        large: 5000,
+        medium: 1000,
+        small: 500,
+        feePercent: 2,
+        feeRounding: "round",
+        payoutUnit: 1,
+        useGoSen: false
+      };
+
+      var state = {
+        mode: "slot",
+        rates: DEFAULTS.rates.slice(),
+        rateIndex: DEFAULTS.rateIndex,
+        pachiRates: DEFAULTS.pachiRates.slice(),
+        pachiRateIndex: DEFAULTS.pachiRateIndex,
+        large: DEFAULTS.large,
+        medium: DEFAULTS.medium,
+        small: DEFAULTS.small,
+        feePercent: DEFAULTS.feePercent,
+        feeRounding: DEFAULTS.feeRounding,
+        payoutUnit: DEFAULTS.payoutUnit,
+        useGoSen: DEFAULTS.useGoSen,
+        target: 50000,
+        heldSlot: null,
+        heldPachi: null,
+        prizeCounts: { a: 10, b: 1, c: 1 },
+        tab: "target"
+      };
+
+      var TARGET_MIN = 10000;
+      var TARGET_MAX = 1000000;
+      var EPS = 1e-7;
+
+      function $(id) { return document.getElementById(id); }
+      function fmt(n) { return Math.round(n).toLocaleString("ja-JP"); }
+      function fmtRate(r) {
+        var s = String(Math.round(r * 100) / 100);
+        return s;
+      }
+      function isPachi() { return state.mode === "pachi"; }
+      function unit() { return isPachi() ? "玉" : "枚"; }
+      function itemName() { return isPachi() ? "玉" : "メダル"; }
+      // Exchange rate normalized to units per 1,000 yen.
+      // Pachinko rates are entered per 100 yen (28/33/35), so multiply by 10.
+      function rate() {
+        return isPachi()
+          ? state.pachiRates[state.pachiRateIndex] * 10
+          : state.rates[state.rateIndex];
+      }
+      function heldValue() { return isPachi() ? state.heldPachi : state.heldSlot; }
+      function setHeldStored(v) {
+        if (isPachi()) state.heldPachi = v; else state.heldSlot = v;
+      }
+
+      /* ---------------- validation ---------------- */
+      function settingsError() {
+        for (var i = 0; i < state.rates.length; i++) {
+          if (!(state.rates[i] > 0) || state.rates[i] > 1000) return "交換率は0より大きい数値を入力してください。";
+        }
+        for (var k = 0; k < state.pachiRates.length; k++) {
+          if (!(state.pachiRates[k] > 0) || state.pachiRates[k] > 1000) return "パチンコ交換率は0より大きい数値を入力してください。";
+        }
+        var prizes = [state.large, state.medium, state.small];
+        for (var j = 0; j < prizes.length; j++) {
+          if (!(prizes[j] >= 10) || Math.floor(prizes[j]) !== prizes[j]) {
+            return "景品の金額は10円以上の整数で入力してください。";
+          }
+        }
+        if (!(state.feePercent >= 0) || state.feePercent >= 100) return "手数料率は0％以上100％未満で入力してください。";
+        return null;
+      }
+
+      /* ---------------- core math ---------------- */
+      function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b) { var t = a % b; a = b; b = t; }
+        return a;
+      }
+      function modInv(a, m) {
+        // inverse of a modulo m (gcd(a,m)=1, m>1)
+        var b = m, x0 = 0, x1 = 1;
+        a = ((a % m) + m) % m;
+        while (a > 1) {
+          var q = Math.floor(a / b);
+          var t = b; b = a % b; a = t;
+          t = x0; x0 = x1 - q * x0; x1 = t;
+        }
+        return ((x1 % m) + m) % m;
+      }
+
+      function feeOf(gross) {
+        var raw = gross * state.feePercent / 100;
+        if (state.feeRounding === "floor") return Math.floor(raw + EPS);
+        if (state.feeRounding === "ceil") return Math.ceil(raw - EPS);
+        return Math.round(raw + EPS);
+      }
+      function netOf(gross) {
+        var net = gross - feeOf(gross);
+        if (state.payoutUnit > 1) net = Math.floor((net + EPS) / state.payoutUnit) * state.payoutUnit;
+        return net;
+      }
+      function billsOf(net) {
+        var man = Math.floor(net / 10000);
+        var rem = net - man * 10000;
+        var go = 0;
+        if (state.useGoSen) { go = Math.floor(rem / 5000); rem -= go * 5000; }
+        var sen = Math.floor(rem / 1000);
+        var coin = rem - sen * 1000;
+        return { man: man, go: go, sen: sen, coin: coin };
+      }
+      function medalsOf(gross) {
+        return Math.ceil(gross * rate() / 1000 - EPS);
+      }
+
+      // Represent gross as a*large + b*medium + c*small, preferring large, then medium.
+      function represent(gross) {
+        var L = state.large, M = state.medium, S = state.small;
+        if (gross === 0) return { a: 0, b: 0, c: 0 };
+        var g1 = gcd(M, S);
+        var stepA = g1 / gcd(L, g1);
+        var a = Math.floor(gross / L);
+        // advance a down to the first value where the remainder can be formed by M/S
+        var guard = 0;
+        while (a >= 0 && (gross - a * L) % g1 !== 0 && guard <= stepA) { a--; guard++; }
+        for (; a >= 0; a -= stepA) {
+          var R = gross - a * L;
+          if (R % g1 !== 0) continue;
+          var Mp = M / g1, Sp = S / g1, Rp = R / g1;
+          var b0 = Sp === 1 ? 0 : (Rp % Sp) * modInv(Mp, Sp) % Sp;
+          if (b0 * M > R) continue;
+          var t = Math.floor((Math.floor(R / M) - b0) / Sp);
+          var b = b0 + t * Sp;
+          var c = (R - b * M) / S;
+          if (c >= 0 && Math.floor(c) === c) return { a: a, b: b, c: c };
+        }
+        return null;
+      }
+
+      function makeResult(gross, combo) {
+        var fee = feeOf(gross);
+        var net = netOf(gross);
+        return {
+          gross: gross,
+          combo: combo,
+          medals: medalsOf(gross),
+          fee: fee,
+          cut: gross - fee - net,
+          net: net,
+          bills: billsOf(net)
+        };
+      }
+
+      function minGrossForNet(targetNet) {
+        var lo = 0, hi = Math.max(10000, Math.ceil((targetNet + state.payoutUnit + 10) / (1 - state.feePercent / 100)) + 1000);
+        var guard = 0;
+        while (netOf(hi) < targetNet && guard < 60) { hi = hi * 2 + 10000; guard++; }
+        while (lo < hi) {
+          var mid = Math.floor((lo + hi) / 2);
+          if (netOf(mid) >= targetNet) hi = mid; else lo = mid + 1;
+        }
+        return lo;
+      }
+      function maxGrossForNet(targetNet) {
+        var lo = 0, hi = Math.max(10000, Math.ceil((targetNet + state.payoutUnit + 10) / (1 - state.feePercent / 100)) + 1000);
+        var guard = 0;
+        while (netOf(hi) <= targetNet && guard < 60) { hi = hi * 2 + 10000; guard++; }
+        while (lo < hi) {
+          var mid = Math.ceil((lo + hi) / 2);
+          if (netOf(mid) <= targetNet) lo = mid; else hi = mid - 1;
+        }
+        return lo;
+      }
+
+      // Smallest exchange whose net is >= target and uses no thousand-yen bills.
+      function findForTarget(target) {
+        var step = gcd(gcd(state.large, state.medium), state.small);
+        var base = Math.floor(target / 10000) * 10000;
+        var checked = 0;
+        for (var k = 0; k <= 100; k++) {
+          var starts = [base + k * 10000];
+          if (state.useGoSen) starts.push(base + k * 10000 + 5000);
+          for (var s = 0; s < starts.length; s++) {
+            var low = Math.max(starts[s], target);
+            var high = starts[s] + 999;
+            if (low > high) continue;
+            var gLow = minGrossForNet(low);
+            var gHigh = maxGrossForNet(high);
+            var g = Math.ceil(gLow / step) * step;
+            for (; g <= gHigh; g += step) {
+              if (++checked > 300000) return null;
+              var net = netOf(g);
+              if (net < low || net > high) continue;
+              if (billsOf(net).sen !== 0) continue;
+              var combo = represent(g);
+              if (combo) return makeResult(g, combo);
+            }
+          }
+        }
+        return null;
+      }
+
+      // Largest exchange within held medals; optionally requiring no thousand-yen bills and net >= 10,000.
+      function findWithinHeld(held, zeroSenOnly) {
+        var step = gcd(gcd(state.large, state.medium), state.small);
+        var gCap = Math.floor(held * 1000 / rate() + EPS);
+        var g = Math.floor(gCap / step) * step;
+        var checked = 0;
+        for (; g > 0; g -= step) {
+          if (++checked > 300000) return null;
+          var net = netOf(g);
+          if (zeroSenOnly) {
+            if (net < 10000) return null;
+            if (billsOf(net).sen !== 0) continue;
+          }
+          var combo = represent(g);
+          if (combo) {
+            var res = makeResult(g, combo);
+            if (res.medals <= held) return res;
+          }
+        }
+        return null;
+      }
+
+      /* ---------------- rendering ---------------- */
+      function comboPills(combo) {
+        function pill(label, n) {
+          return '<span class="combo-pill' + (n === 0 ? " zero" : "") + '">' + label + " <b>×" + fmt(n) + "</b></span>";
+        }
+        return '<div class="combo-row">' + pill("大景品", combo.a) + pill("中景品", combo.b) + pill("小景品", combo.c) + "</div>";
+      }
+      function billsText(bills) {
+        var parts = ["万円札 " + fmt(bills.man) + "枚"];
+        if (state.useGoSen) parts.push("五千円札 " + fmt(bills.go) + "枚");
+        var senCls = bills.sen === 0 ? "sen-zero" : "sen-many";
+        parts.push('<span class="' + senCls + '">千円札 ' + fmt(bills.sen) + "枚</span>");
+        parts.push("硬貨 " + fmt(bills.coin) + "円");
+        return parts.join("・");
+      }
+      function detailRows(res, extraRows) {
+        var html = '<div class="detail-rows">';
+        html += '<div class="detail-row"><span class="k">手数料差し引き前</span><span class="v">' + fmt(res.gross) + "円</span></div>";
+        html += '<div class="detail-row"><span class="k">手数料（' + fmtRate(state.feePercent) + '％）</span><span class="v">−' + fmt(res.fee) + "円</span></div>";
+        if (res.cut > 0) {
+          html += '<div class="detail-row"><span class="k">端数切り捨て</span><span class="v">−' + fmt(res.cut) + "円</span></div>";
+        }
+        html += '<div class="detail-row emphasis"><span class="k">受取額</span><span class="v">' + fmt(res.net) + "円</span></div>";
+        html += '<div class="detail-row"><span class="k">内訳</span><span class="v">' + billsText(res.bills) + "</span></div>";
+        if (extraRows) html += extraRows;
+        html += "</div>";
+        return html;
+      }
+      function senBadge(res) {
+        if (res.bills.sen === 0) return '<span class="badge badge-ok">千円札 0枚</span>';
+        return '<span class="badge badge-warn">千円札 ' + fmt(res.bills.sen) + "枚</span>";
+      }
+      function resultCard(title, res, extraRows) {
+        return '<div class="result-card">'
+          + '<div class="card-title"><span>' + title + "</span>" + senBadge(res) + "</div>"
+          + '<div class="big-number"><span class="num">' + fmt(res.medals) + '</span><span class="unit">' + unit() + "</span></div>"
+          + comboPills(res.combo)
+          + detailRows(res, extraRows)
+          + "</div>";
+      }
+      function notFoundBox() {
+        return '<div class="empty-box">千円札が発生しない組み合わせが見つかりませんでした。<br>設定を確認してください。</div>';
+      }
+
+      function renderRates() {
+        $("mode-slot").setAttribute("aria-pressed", String(!isPachi()));
+        $("mode-pachi").setAttribute("aria-pressed", String(isPachi()));
+        $("ratePerLabel").textContent = isPachi() ? "100円あたり" : "1,000円あたり";
+        var list = isPachi() ? state.pachiRates : state.rates;
+        var selected = isPachi() ? state.pachiRateIndex : state.rateIndex;
+        $("rateRow").className = "rate-row" + (isPachi() ? " cols-3" : "");
+        var html = "";
+        for (var i = 0; i < list.length; i++) {
+          html += '<button class="rate-btn" type="button" data-rate-index="' + i + '" aria-pressed="'
+            + (i === selected) + '">' + fmtRate(list[i]) + "<small>" + unit() + "</small></button>";
+        }
+        $("rateRow").innerHTML = html;
+      }
+
+      function renderModeLabels() {
+        $("tab-held").textContent = isPachi() ? "持ち玉" : "持ち枚数";
+        $("heldTitle").textContent = isPachi() ? "持ち玉・貯玉" : "持ちメダル・貯メダル";
+        $("heldUnit").textContent = unit();
+        $("heldInput").setAttribute("aria-label", isPachi() ? "持ち玉数" : "持ちメダル枚数");
+        $("tableUnitHead").textContent = "必要" + unit() + "数・景品";
+      }
+
+      function renderQuickRow() {
+        var adds = isPachi() ? [500, 1000, 5000, 10000] : [100, 500, 1000, 5000];
+        var html = "";
+        for (var i = 0; i < adds.length; i++) {
+          html += '<button class="quick-btn" type="button" data-add="' + adds[i] + '">＋' + fmt(adds[i]) + "</button>";
+        }
+        html += '<button class="quick-btn" type="button" id="heldClear">クリア</button>';
+        $("quickRow").innerHTML = html;
+      }
+
+      function renderTarget() {
+        $("targetCurrent").textContent = fmt(state.target) + "円";
+        var grid = $("amountGrid");
+        var html = "";
+        for (var man = 1; man <= 10; man++) {
+          var v = man * 10000;
+          html += '<button class="amount-btn" type="button" data-amount="' + v + '" aria-pressed="'
+            + (state.target === v) + '">' + man + "万</button>";
+        }
+        grid.innerHTML = html;
+        $("targetMinus").disabled = state.target <= TARGET_MIN;
+        $("targetPlus").disabled = state.target >= TARGET_MAX;
+
+        var box = $("targetResult");
+        if (settingsError()) { box.innerHTML = '<div class="empty-box">設定を確認してください。</div>'; return; }
+        var res = findForTarget(state.target);
+        box.innerHTML = res ? resultCard("必要な" + itemName(), res) : notFoundBox();
+      }
+
+      function renderHeld() {
+        var box = $("heldResult");
+        if (settingsError()) { box.innerHTML = '<div class="empty-box">設定を確認してください。</div>'; return; }
+        if (heldValue() === null || heldValue() <= 0) {
+          box.innerHTML = '<div class="empty-box">' + unit() + '数を入力すると、千円札が出ない交換方法を表示します。</div>';
+          return;
+        }
+        var held = heldValue();
+        var zero = findWithinHeld(held, true);
+        var all = findWithinHeld(held, false);
+        var html = "";
+
+        if (zero) {
+          var leftover = held - zero.medals;
+          var extra = '<div class="detail-row emphasis"><span class="k">交換後に残る' + itemName() + '</span><span class="v">'
+            + fmt(leftover) + unit() + "</span></div>";
+          html += resultCard("千円札なしで交換する" + unit() + "数", zero, extra);
+        } else {
+          var need = findForTarget(10000);
+          html += '<div class="notice-box"><div class="notice-title">1万円の受取には届きません</div>';
+          if (need) {
+            html += "千円札なしで1万円受け取るには <b>" + fmt(need.medals) + unit() + "</b> 必要です。<br>"
+              + 'あと <span class="notice-num">' + fmt(Math.max(0, need.medals - held)) + "</span> " + unit();
+          }
+          html += "</div>";
+        }
+
+        if (all) {
+          var allLeftover = held - all.medals;
+          var allExtra = '<div class="detail-row"><span class="k">交換後に残る' + itemName() + '</span><span class="v">'
+            + fmt(allLeftover) + unit() + "</span></div>";
+          html += '<div class="compare-card"><div class="card-title"><span>全' + unit() + '数を交換した場合</span>'
+            + senBadge(all) + "</div>"
+            + '<div class="detail-row"><span class="k">交換する' + unit() + '数</span><span class="v">' + fmt(all.medals) + unit() + "</span></div>"
+            + comboPillsLight(all.combo)
+            + detailRows(all, allExtra)
+            + "</div>";
+          if (zero) {
+            if (zero.gross === all.gross) {
+              html += '<p class="diff-line">千円札なしで<b>全' + unit() + '数</b>交換できます。</p>';
+            } else {
+              html += '<p class="diff-line">千円札なしだと受取額は <b>−' + fmt(all.net - zero.net)
+                + "円</b>、残る" + itemName() + "は <b>＋" + fmt((held - zero.medals) - allLeftover) + unit() + "</b></p>";
+            }
+          }
+        } else if (!zero) {
+          html += '<div class="empty-box">交換できる景品がありません。' + unit() + '数が少なすぎます。</div>';
+        }
+        box.innerHTML = html;
+      }
+      function comboPillsLight(combo) {
+        function pill(label, n) {
+          return '<span class="combo-pill' + (n === 0 ? " zero" : "") + '" style="border-color:var(--line);background:var(--surface-2)">'
+            + label + " <b style=\"color:var(--gold)\">×" + fmt(n) + "</b></span>";
+        }
+        return '<div class="combo-row" style="justify-content:flex-start;margin:8px 0 4px">'
+          + pill("大景品", combo.a) + pill("中景品", combo.b) + pill("小景品", combo.c) + "</div>";
+      }
+
+
+      function renderPrize(syncInputs) {
+        $("priceLarge").textContent = fmt(state.large) + "円";
+        $("priceMedium").textContent = fmt(state.medium) + "円";
+        $("priceSmall").textContent = fmt(state.small) + "円";
+        var ids = { a: "countLarge", b: "countMedium", c: "countSmall" };
+        ["a", "b", "c"].forEach(function (key) {
+          var input = $(ids[key]);
+          if (syncInputs && document.activeElement !== input) input.value = String(state.prizeCounts[key]);
+        });
+        var minusBtns = document.querySelectorAll(".prize-step[data-delta='-1']");
+        minusBtns.forEach(function (btn) {
+          btn.disabled = state.prizeCounts[btn.getAttribute("data-prize")] <= 0;
+        });
+        var box = $("prizeResult");
+        if (settingsError()) { box.innerHTML = '<div class="empty-box">設定を確認してください。</div>'; return; }
+        var combo = { a: state.prizeCounts.a, b: state.prizeCounts.b, c: state.prizeCounts.c };
+        var gross = combo.a * state.large + combo.b * state.medium + combo.c * state.small;
+        if (gross <= 0) {
+          box.innerHTML = '<div class="empty-box">景品の個数を入れると、受取額を表示します。</div>';
+          return;
+        }
+        var res = makeResult(gross, combo);
+        box.innerHTML = '<div class="result-card">'
+          + '<div class="card-title"><span>受取額</span>' + senBadge(res) + "</div>"
+          + '<div class="big-number"><span class="num yen">' + fmt(res.net) + '</span><span class="unit">円</span></div>'
+          + comboPills(combo)
+          + detailRows(res)
+          + "</div>";
+      }
+
+      function renderTable() {
+        $("tableRate").textContent = isPachi()
+          ? fmtRate(state.pachiRates[state.pachiRateIndex]) + "玉交換"
+          : fmtRate(rate()) + "枚交換";
+        var body = $("tableBody");
+        if (settingsError()) {
+          body.innerHTML = '<div class="empty-box" style="margin:0;border:0">設定を確認してください。</div>';
+          return;
+        }
+        var html = "";
+        for (var man = 1; man <= 20; man++) {
+          var target = man * 10000;
+          var res = findForTarget(target);
+          if (!res) {
+            html += '<div class="table-row"><span class="t-target">' + man + '万円</span>'
+              + '<span class="t-medals">—</span><span class="t-net">—</span></div>';
+            continue;
+          }
+          html += '<button class="table-row" type="button" data-table-amount="' + target + '" aria-label="'
+            + man + "万円の詳しい計算\">"
+            + '<span class="t-target">' + man + "万円</span>"
+            + '<span class="t-medals"><span class="m-num">' + fmt(res.medals) + '</span><span class="m-unit">' + unit() + "</span>"
+            + '<span class="m-combo">大×' + fmt(res.combo.a) + " 中×" + fmt(res.combo.b) + " 小×" + fmt(res.combo.c) + "</span></span>"
+            + '<span class="t-net"><span class="n-num">' + fmt(res.net) + '円</span>'
+            + '<span class="n-coin">硬貨 ' + fmt(res.bills.coin) + "円</span></span>"
+            + "</button>";
+        }
+        body.innerHTML = html;
+      }
+
+      function renderSettingsError() {
+        var err = settingsError();
+        var box = $("settingsError");
+        box.textContent = err || "";
+        box.className = "settings-error" + (err ? " show" : "");
+        $("goSenOff").setAttribute("aria-pressed", String(!state.useGoSen));
+        $("goSenOn").setAttribute("aria-pressed", String(state.useGoSen));
+      }
+
+      function renderAll() {
+        renderRates();
+        renderModeLabels();
+        renderQuickRow();
+        renderTarget();
+        renderHeld();
+        renderPrize(true);
+        renderTable();
+        renderSettingsError();
+      }
+
+      function syncSettingsInputs() {
+        for (var i = 0; i < 4; i++) $("rateInput" + i).value = state.rates[i];
+        for (var p = 0; p < 3; p++) $("pachiRateInput" + p).value = state.pachiRates[p];
+        $("prizeLarge").value = state.large;
+        $("prizeMedium").value = state.medium;
+        $("prizeSmall").value = state.small;
+        $("feePercent").value = state.feePercent;
+        $("feeRounding").value = state.feeRounding;
+        $("payoutUnit").value = String(state.payoutUnit);
+      }
+
+      /* ---------------- events ---------------- */
+      function setTab(tab) {
+        state.tab = tab;
+        ["target", "held", "prize", "table"].forEach(function (t) {
+          $("tab-" + t).setAttribute("aria-selected", String(t === tab));
+          $("panel-" + t).hidden = t !== tab;
+        });
+        var prizeMode = tab === "prize";
+        $("modeRow").style.display = prizeMode ? "none" : "";
+        $("rateLabel").style.display = prizeMode ? "none" : "";
+        $("rateRow").style.display = prizeMode ? "none" : "";
+      }
+      ["target", "held", "prize", "table"].forEach(function (t) {
+        $("tab-" + t).addEventListener("click", function () { setTab(t); });
+      });
+
+      function setMode(mode) {
+        state.mode = mode;
+        $("heldInput").value = heldValue() === null ? "" : String(heldValue());
+        renderAll();
+      }
+      $("mode-slot").addEventListener("click", function () { setMode("slot"); });
+      $("mode-pachi").addEventListener("click", function () { setMode("pachi"); });
+
+      $("rateRow").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-rate-index]");
+        if (!btn) return;
+        if (isPachi()) state.pachiRateIndex = Number(btn.getAttribute("data-rate-index"));
+        else state.rateIndex = Number(btn.getAttribute("data-rate-index"));
+        renderAll();
+      });
+
+      $("amountGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-amount]");
+        if (!btn) return;
+        state.target = Number(btn.getAttribute("data-amount"));
+        renderTarget();
+      });
+      $("targetMinus").addEventListener("click", function () {
+        state.target = Math.max(TARGET_MIN, state.target - 10000);
+        renderTarget();
+      });
+      $("targetPlus").addEventListener("click", function () {
+        state.target = Math.min(TARGET_MAX, state.target + 10000);
+        renderTarget();
+      });
+
+      $("tableBody").addEventListener("click", function (e) {
+        var row = e.target.closest("[data-table-amount]");
+        if (!row) return;
+        state.target = Number(row.getAttribute("data-table-amount"));
+        renderTarget();
+        setTab("target");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      function setHeld(value, updateInput) {
+        if (value === null || isNaN(value) || value <= 0) setHeldStored(null);
+        else setHeldStored(Math.min(9999999, Math.floor(value)));
+        if (updateInput) $("heldInput").value = heldValue() === null ? "" : String(heldValue());
+        renderHeld();
+      }
+      $("heldInput").addEventListener("input", function (e) {
+        var digits = e.target.value.replace(/[^0-9]/g, "");
+        if (digits !== e.target.value) e.target.value = digits;
+        setHeld(digits === "" ? null : Number(digits), false);
+      });
+      $("quickRow").addEventListener("click", function (e) {
+        var addBtn = e.target.closest("[data-add]");
+        if (addBtn) {
+          setHeld((heldValue() || 0) + Number(addBtn.getAttribute("data-add")), true);
+          return;
+        }
+        if (e.target.closest("#heldClear")) setHeld(null, true);
+      });
+
+
+      $("prizeCard").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-prize]");
+        if (!btn || btn.disabled) return;
+        var key = btn.getAttribute("data-prize");
+        var next = state.prizeCounts[key] + Number(btn.getAttribute("data-delta"));
+        state.prizeCounts[key] = Math.max(0, Math.min(9999, next));
+        renderPrize(true);
+      });
+      [["countLarge", "a"], ["countMedium", "b"], ["countSmall", "c"]].forEach(function (pair) {
+        $(pair[0]).addEventListener("input", function (e) {
+          var digits = e.target.value.replace(/[^0-9]/g, "");
+          if (digits !== e.target.value) e.target.value = digits;
+          state.prizeCounts[pair[1]] = digits === "" ? 0 : Math.min(9999, Number(digits));
+          renderPrize(false);
+        });
+        $(pair[0]).addEventListener("blur", function () { renderPrize(true); });
+      });
+      $("prizeClear").addEventListener("click", function () {
+        state.prizeCounts = { a: 0, b: 0, c: 0 };
+        renderPrize(true);
+      });
+
+      function readSettings() {
+        for (var i = 0; i < 4; i++) state.rates[i] = parseFloat($("rateInput" + i).value);
+        for (var p = 0; p < 3; p++) state.pachiRates[p] = parseFloat($("pachiRateInput" + p).value);
+        state.large = parseFloat($("prizeLarge").value);
+        state.medium = parseFloat($("prizeMedium").value);
+        state.small = parseFloat($("prizeSmall").value);
+        state.feePercent = parseFloat($("feePercent").value);
+        state.feeRounding = $("feeRounding").value;
+        state.payoutUnit = Number($("payoutUnit").value);
+        renderAll();
+      }
+      ["rateInput0", "rateInput1", "rateInput2", "rateInput3", "pachiRateInput0", "pachiRateInput1", "pachiRateInput2", "prizeLarge", "prizeMedium", "prizeSmall", "feePercent"]
+        .forEach(function (id) { $(id).addEventListener("input", readSettings); });
+      $("feeRounding").addEventListener("change", readSettings);
+      $("payoutUnit").addEventListener("change", readSettings);
+      $("goSenOff").addEventListener("click", function () { state.useGoSen = false; renderAll(); });
+      $("goSenOn").addEventListener("click", function () { state.useGoSen = true; renderAll(); });
+
+      $("resetSettings").addEventListener("click", function () {
+        state.rates = DEFAULTS.rates.slice();
+        state.rateIndex = DEFAULTS.rateIndex;
+        state.pachiRates = DEFAULTS.pachiRates.slice();
+        state.pachiRateIndex = DEFAULTS.pachiRateIndex;
+        state.large = DEFAULTS.large;
+        state.medium = DEFAULTS.medium;
+        state.small = DEFAULTS.small;
+        state.feePercent = DEFAULTS.feePercent;
+        state.feeRounding = DEFAULTS.feeRounding;
+        state.payoutUnit = DEFAULTS.payoutUnit;
+        state.useGoSen = DEFAULTS.useGoSen;
+        syncSettingsInputs();
+        renderAll();
+      });
+
+      syncSettingsInputs();
+      renderAll();
+    </script>
+  </body>
+</html>
