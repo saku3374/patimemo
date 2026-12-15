@@ -41,9 +41,14 @@ function def(){return {m:'N',cyc:1,tj:'AT後',sl:['?','?','?','?','?'],kg:{n:'',
 var S=def(),U=[],T=null,MT=null,ICH=0;
 function ld(){S=def();try{var sv=localStorage.getItem(KEY);if(sv)S=JSON.parse(sv);}catch(e){}try{U=JSON.parse(localStorage.getItem(KEY+'u'))||[];}catch(e){U=[];}}
 ld();
+function bkOut(){var d={v:1,slot:SL,s:{}};for(var i=1;i<=5;i++){var x=null;try{x=localStorage.getItem('seiyaMap'+i);}catch(e){}if(x)d.s[i]=x;}
+ovr('<h3>書き出し：全部コピーしてメモ帳などに保存</h3><textarea id="tx" readonly></textarea><div class="g" style="grid-template-columns:1fr 1fr;margin-top:6px"><button onclick="cp()">コピー</button><button onclick="cls()">閉じる</button></div>');$('tx').value='SEIYA1'+JSON.stringify(d);}
+function bkIn(){ovr('<h3>読み込み：書き出したテキストを貼り付け</h3><textarea id="tx" style="height:40vh"></textarea><div style="font-size:12px;color:#f99;margin:4px 0">※今このページにある全スロットの記録は、貼ったものに置き換わる</div><div class="g" style="grid-template-columns:1fr 1fr"><button style="background:#5a3a1f" onclick="bkGo()">読み込む</button><button onclick="cls()">閉じる</button></div>');}
+function bkGo(){var t=$('tx').value.trim();if(t.indexOf('SEIYA1')!=0){$('tx').value='形式が違うみたい。書き出しのテキストを最初から最後まで貼ってね\n\n'+t;return;}var d;try{d=JSON.parse(t.slice(6));}catch(e){$('tx').value='途中で切れてるみたい。全部コピーし直してね\n\n'+t;return;}
+try{for(var i=1;i<=5;i++){if(d.s[i])localStorage.setItem('seiyaMap'+i,d.s[i]);else localStorage.removeItem('seiyaMap'+i);localStorage.removeItem('seiyaMap'+i+'u');}localStorage.setItem('seiyaSlot',d.slot||1);}catch(e){}cls();location.reload();}
 function slotB(){var a=[];for(var i=1;i<=5;i++){var d=null;try{d=JSON.parse(localStorage.getItem('seiyaMap'+i));}catch(e){}a.push(['スロット'+i+(d&&d.nm?'：'+d.nm:'')+(i==SL?'（今）':''),d?(d.rows.length+'行目・AT'+d.at+'回・最後：'+(d.log.length?d.log[d.log.length-1].t:'なし')):'空き',i==SL?'#1f4a5a':'#333']);}
-a.push(['名前を付ける','今のスロット'+SL+'に台番とかの名前を付ける','#2f5d2f']);
-lst('セーブスロット',a,function(i){if(i==5){ovr('<h3>スロット'+SL+'の名前</h3><input id="mi" value="'+(S.nm||'')+'"><button style="width:100%;background:#2f5d2f;margin-top:6px" onclick="S.nm=$(\'mi\').value;cls();save();rd();">決定</button>'+cb());return;}
+a.push(['名前を付ける','今のスロット'+SL+'に台番とかの名前を付ける','#2f5d2f']);a.push(['書き出し（引っ越し・退避）','全スロットの記録をテキストにしてコピー','#1f4a5a']);a.push(['読み込み','書き出したテキストを貼って戻す','#5a3a1f']);
+lst('セーブスロット',a,function(i){if(i==6)return bkOut();if(i==7)return bkIn();if(i==5){ovr('<h3>スロット'+SL+'の名前</h3><input id="mi" value="'+(S.nm||'')+'"><button style="width:100%;background:#2f5d2f;margin-top:6px" onclick="S.nm=$(\'mi\').value;cls();save();rd();">決定</button>'+cb());return;}
 SL=i+1;KEY='seiyaMap'+SL;try{localStorage.setItem('seiyaSlot',SL);}catch(e){}T=null;ld();rd();});}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function snap(){var j=JSON.stringify(S);if(U.length&&U[U.length-1]==j)return;U.push(j);if(U.length>30)U.shift();try{localStorage.setItem(KEY+'u',JSON.stringify(U));}catch(e){}}
