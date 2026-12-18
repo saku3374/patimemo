@@ -65,8 +65,10 @@ box-shadow: 0 2px 8px rgba(120,80,200,0.08);
 font-size: 20px;
 font-weight: 700;
 color: #333;
-width: 58px;
+width: 64px;
 flex-shrink: 0;
+line-height: 1.15;
+overflow-wrap: anywhere;
 }
 .counter {
 display: flex;
@@ -75,8 +77,8 @@ gap: 8px;
 flex: 1;
 }
 .cbtn {
-width: 44px;
-height: 44px;
+width: 42px;
+height: 42px;
 border-radius: 14px;
 border: none;
 font-size: 24px;
@@ -96,7 +98,7 @@ flex-shrink: 0;
 font-size: 28px;
 font-weight: 800;
 color: #222;
-width: 32px;
+width: 30px;
 text-align: center;
 }
 .target-wrap {
@@ -151,8 +153,8 @@ color: #ccc;
 font-weight: 600;
 }
 .need-badge {
-width: 48px;
-height: 48px;
+width: 46px;
+height: 46px;
 border-radius: 14px;
 display: flex;
 align-items: center;
@@ -164,6 +166,17 @@ box-shadow: 0 3px 0 rgba(0,0,0,0.08);
 .need-zero { background: #e8f8ec; color: #4caf6f; }
 .need-some { background: #fff4e0; color: #f5a623; }
 .need-many { background: #ffeaea; color: #e8453c; }
+
+* { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#itemList { min-height: 0; overflow-y: auto; }
+.item-card { min-height: 64px; }
+.sum-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.sum-head .summary-title { margin-bottom: 0; }
+.edit-btn { border: none; background: rgba(255,255,255,0.22); color: #fff; font-size: 13px; font-weight: 700; border-radius: 10px; padding: 7px 12px; -webkit-tap-highlight-color: transparent; }
+.name-input { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; color: #333; border: 2px solid #e3dcf7; border-radius: 12px; padding: 8px 10px; background: #faf8ff; font-family: inherit; -webkit-user-select: text; user-select: text; }
+.del-btn { width: 40px; height: 40px; border: none; border-radius: 12px; background: #ffeaea; color: #e8453c; font-size: 20px; font-weight: 700; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
+.add-btn { flex: 0 0 52px; border: 2px dashed #b9a5e8; background: transparent; color: #7c5cbf; border-radius: 16px; font-size: 17px; font-weight: 700; -webkit-tap-highlight-color: transparent; }
+.empty { text-align: center; color: #9b7edb; font-weight: 700; padding: 24px 0; }
 </style>
 
 </head>
@@ -174,46 +187,84 @@ box-shadow: 0 3px 0 rgba(0,0,0,0.08);
 </div>
 
 <script>
-var items = [
+var DEF = [
   { id: "longt",  name: "ロンT",  count: 2, target: 2 },
   { id: "tshirt", name: "半袖",   count: 2, target: 2 },
   { id: "hadagi", name: "肌着",   count: 2, target: 2 },
   { id: "zubon",  name: "ズボン", count: 2, target: 2 },
   { id: "pants",  name: "パンツ", count: 2, target: 2 }
 ];
+var items = DEF.slice();
+var editing = false;
 
+function esc(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 function save() {
-  var data = {};
-  for (var i = 0; i < items.length; i++) {
-    data[items[i].id] = { count: items[i].count, target: items[i].target };
-  }
-  localStorage.setItem('locker', JSON.stringify(data));
+  try { localStorage.setItem('locker2', JSON.stringify(items)); } catch (e) {}
 }
 function load() {
-  var raw = localStorage.getItem('locker');
-  if (!raw) return;
-  var data = JSON.parse(raw);
-  for (var i = 0; i < items.length; i++) {
-    if (data[items[i].id]) {
-      items[i].count  = data[items[i].id].count;
-      items[i].target = data[items[i].id].target;
+  try {
+    var raw = localStorage.getItem('locker2');
+    if (raw) {
+      var arr = JSON.parse(raw);
+      if (Array.isArray(arr)) { items = arr; return; }
     }
-  }
+    var old = localStorage.getItem('locker');
+    if (old) {
+      var data = JSON.parse(old);
+      items = [];
+      for (var i = 0; i < DEF.length; i++) {
+        var d = DEF[i];
+        items.push({ id: d.id, name: d.name,
+          count: data[d.id] ? data[d.id].count : d.count,
+          target: data[d.id] ? data[d.id].target : d.target });
+      }
+    }
+  } catch (e) {}
+}
+function find(id) {
+  for (var i = 0; i < items.length; i++) { if (items[i].id === id) return items[i]; }
+  return null;
 }
 function changeCount(id, d) {
-  for (var i = 0; i < items.length; i++) {
-    if (items[i].id === id) { items[i].count = Math.max(0, items[i].count + d); }
-  }
+  var it = find(id);
+  if (it) it.count = Math.max(0, it.count + d);
   save(); render();
 }
 function changeTarget(id, d) {
-  for (var i = 0; i < items.length; i++) {
-    if (items[i].id === id) { items[i].target = Math.max(1, items[i].target + d); }
-  }
+  var it = find(id);
+  if (it) it.target = Math.max(1, it.target + d);
   save(); render();
+}
+function rename(id, v) {
+  var it = find(id);
+  if (it) it.name = v;
+  save();
+}
+function delItem(id) {
+  var it = find(id);
+  if (!it) return;
+  if (!confirm('「' + it.name + '」を削除しますか？')) return;
+  items = items.filter(function(x) { return x.id !== id; });
+  save(); render();
+}
+function addItem() {
+  items.push({ id: 'i' + Date.now(), name: '新しい項目', count: 2, target: 2 });
+  save(); render();
+  var ins = document.querySelectorAll('.name-input');
+  if (ins.length) { var el = ins[ins.length - 1]; el.focus(); el.select(); }
+}
+function toggleEdit() {
+  editing = !editing;
+  render();
 }
 function needClass(n) {
   return n === 0 ? 'need-zero' : n === 1 ? 'need-some' : 'need-many';
+}
+function nameSize(n) {
+  var l = n.length;
+  return l <= 3 ? 20 : l === 4 ? 16 : l === 5 ? 12 : l === 6 ? 10 : 9;
 }
 
 function render() {
@@ -223,28 +274,45 @@ function render() {
   for (var i = 0; i < items.length; i++) {
     var it = items[i];
     var need = Math.max(0, it.target - it.count);
-    if (need > 0) lines.push(it.name + need + '枚');
+    if (need > 0) lines.push(esc(it.name) + need + '枚');
 
     html += '<div class="item-card">';
-    html += '<div class="item-name">' + it.name + '</div>';
-    html += '<div class="counter">';
-    html += '<button class="cbtn cbtn-plus" onclick="changeCount(\'' + it.id + '\',1)">＋</button>';
-    html += '<div class="cval">' + it.count + '</div>';
-    html += '<button class="cbtn cbtn-minus" onclick="changeCount(\'' + it.id + '\',-1)">－</button>';
+    if (editing) {
+      html += '<input class="name-input" type="text" value="' + esc(it.name) + '" oninput="rename(\'' + it.id + '\',this.value)">';
+      html += '<div class="target-wrap"><div class="target-label">目標</div><div class="target-inner">';
+      html += '<button class="tbtn" onclick="changeTarget(\'' + it.id + '\',1)">＋</button>';
+      html += '<div class="tval">' + it.target + '</div>';
+      html += '<button class="tbtn" onclick="changeTarget(\'' + it.id + '\',-1)">－</button>';
+      html += '</div></div>';
+      html += '<button class="del-btn" onclick="delItem(\'' + it.id + '\')">✕</button>';
+    } else {
+      html += '<div class="item-name" style="font-size:' + nameSize(it.name) + 'px">' + esc(it.name) + '</div>';
+      html += '<div class="counter">';
+      html += '<button class="cbtn cbtn-plus" onclick="changeCount(\'' + it.id + '\',1)">＋</button>';
+      html += '<div class="cval">' + it.count + '</div>';
+      html += '<button class="cbtn cbtn-minus" onclick="changeCount(\'' + it.id + '\',-1)">－</button>';
+      html += '</div>';
+      html += '<div class="target-wrap"><div class="target-label">目標</div><div class="target-inner">';
+      html += '<button class="tbtn" onclick="changeTarget(\'' + it.id + '\',1)">＋</button>';
+      html += '<div class="tval">' + it.target + '</div>';
+      html += '<button class="tbtn" onclick="changeTarget(\'' + it.id + '\',-1)">－</button>';
+      html += '</div></div>';
+      html += '<div class="need-wrap"><div class="need-label">明日</div>';
+      html += '<div class="need-badge ' + needClass(need) + '">' + need + '</div></div>';
+    }
     html += '</div>';
-    html += '<div class="target-wrap"><div class="target-label">目標</div><div class="target-inner">';
-    html += '<button class="tbtn" onclick="changeTarget(\'' + it.id + '\',1)">＋</button>';
-    html += '<div class="tval">' + it.target + '</div>';
-    html += '<button class="tbtn" onclick="changeTarget(\'' + it.id + '\',-1)">－</button>';
-    html += '</div></div>';
-    html += '<div class="need-wrap"><div class="need-label">明日</div>';
-    html += '<div class="need-badge ' + needClass(need) + '">' + need + '</div></div>';
-    html += '</div>';
+  }
+  if (items.length === 0) {
+    html += '<div class="empty">右上の「編集」から項目を追加してね</div>';
+  }
+  if (editing) {
+    html += '<button class="add-btn" onclick="addItem()">＋ 項目を追加</button>';
   }
 
   document.getElementById('itemList').innerHTML = html;
 
-  var s = '<div class="summary-title">📋 明日カゴに入れるもの</div>';
+  var s = '<div class="sum-head"><div class="summary-title">📋 明日カゴに入れるもの</div>';
+  s += '<button class="edit-btn" onclick="toggleEdit()">' + (editing ? '完了' : '✏️ 編集') + '</button></div>';
   s += lines.length === 0
     ? '<div class="summary-ok">✓ 全部そろってます！</div>'
     : '<div class="summary-line">' + lines.map(function(l){ return '<span>' + l + '</span>'; }).join('') + '</div>';
