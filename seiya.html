@@ -217,7 +217,7 @@ a.push([gN(i),(ss.length?ss.join('・'):sk)+(i<9?'　青銅：'+GU[i][2]:''),i==
 lst('宮表（タップで今の宮を変更）',a,function(j){var i=mp[j];if(i<0)return;snap();S.gu=i;S.guF=0;var l=ghL();if(l&&l.s==S.s){l.g=i;l.how='手';}save();rd();});}
 var SK=['ブースト×2','ブースト×4','バーニング','Vチャレ','Vストック','Vチャレ＋α','鳳凰Vチャレ','鳳凰Vストック','金牛激震','双児宮アナザー','天秤EB','人馬EB'];var EBT='',EBH=null;
 function seiki(nx){pick('星輝の加護の恩恵',SK,function(i){sDo(SK[i],nx);},3);}
-var LC=['見てない','白','青','黄','緑','赤','虹'],LT=null;
+var LC=['見逃し','無点灯','白','青','黄','緑','赤','虹'],LT=null;
 function lmAdd(){pick('ランプの色',LC.slice(1),function(c){pick(LC[c+1]+'：報酬は？',['なし'].concat(SK),function(k){snap();if(!S.lm)S.lm=[];S.lm.push({c:LC[c+1],r:k?SK[k-1]:''});add('ランプ手入力:'+LC[c+1]+(k?' '+SK[k-1]:' なし'));save();rd();lmAdd();},3);},3);}
 function sDo(t,nx){var onx=nx;nx=nx||function(){};if(t=='天秤EB'||t=='人馬EB'){var tg=t=='天秤EB'?5:6,ebH=EBH;EBH=null;if(ebH)gTo(tg,!!onx,'アナザー',t);else gTo(tg,!!onx,'',t);var EB=['Vチャレ','Vチャレ＋α','鳳凰Vチャレ','鳳凰Vストック'];return pick(t+'（エピソードボーナス）の報酬は？',EB,function(k){EBT=t;sDo(EB[k],nx);},2);}if(LT){LT.r=t;LT=null;}
 if(t=='Vチャレ'||t=='Vチャレ＋α'||t=='鳳凰Vチャレ'){var gd=t=='鳳凰Vチャレ',op=gd?['失敗→銀v1','成功→金V1']:(t=='Vチャレ'?['×（0個）','〇 銀v1','EX昇格→銀v2','EX昇格→銀v3','EX昇格→銀v4','EX昇格→銀v5+']:['×（0個）','銀v1','銀v2','銀v3','銀v4','銀v5+']);return pick(gd?'鳳凰Vチャレの結果':'銀v何個？（EX込み）',op,function(k){var fl=gd&&k==0,n=gd?(fl?1:k):k;if(fl)gd=false;snap();if(gd)S.sg=(S.sg||0)+n;else S.sv=(S.sv||0)+n;note('星:'+t+(t=='Vチャレ'&&n>1?'→EX':'')+(fl?'失敗':'')+(n?vs(n,gd):'×'));add('星輝:'+t+(n?(gd?'金V':'銀v')+n:'×'));save();rd();if(fl||!n||t=='Vチャレ＋α'||n>1)voice(nx);else nx();},3);}
