@@ -236,8 +236,8 @@ function hdB(){var g=S.gu||0;return '<div style="font-size:13px;color:#fc6;font-
 var ERO=[['シャカ','金髪ロングで目を閉じてる → 高設定示唆','#3a3a1f'],['ジェミニ','顔が2つ付いた兜 → 設定4以上確定','#5a1f3a'],['それ以外・わからない','','#333']];
 function setB(){if(S.s==0)return setB2();
 if((S.gu||0)>=9)return lst('ERバトルの相手は？',ERO,function(o){if(o==1)fl(4,'ERジェミニ');else if(o==0){snap();note('ER相手シャカ');add('ER相手シャカ(高設定示唆)');save();rd();}
-var op=S.sv>0?null:((S.sg||0)>0?['自力突破','金Vで継続','負けた→サガへ']:['勝った','負けた→サガへ']);if(!op)return setB1();
-pick(hdB()+'ERのバトルは？',op,function(k){if(op[k]=='負けた→サガへ')return sagaB();if(op[k]=='金Vで継続'){snap();S.sg--;note('<s>'+vs(1,1)+'</s>');add('金Vで継続');}else{snap();add('自力突破');}setB1(1);},3);});
+var op=S.sv>0?null:((S.sg||0)>0?['自力突破','金Vで継続','負けた→サガへ']:['勝った','負けた→サガへ']);if(!op)return erI(function(){setB1();});
+pick(hdB()+'ERのバトルは？',op,function(k){if(op[k]=='負けた→サガへ')return sagaB();if(op[k]=='金Vで継続'){snap();S.sg--;note('<s>'+vs(1,1)+'</s>');add('金Vで継続');}else{snap();add('自力突破');}erI(function(){setB1(1);});},3);});
 setB1();}
 function setB1(dn){var hd=hdB();
 var st2=function(){pick(hd+'ペガサスランプの色は？',LC,function(c){LT=null;if(c){snap();if(!S.lm)S.lm=[];LT={c:LC[c],r:''};S.lm.push(LT);note('ラ'+LC[c]);save();}pick('星輝の加護は？',['なし','あった'],function(k){if(k)seiki(setB2);else setB2();},2);},4);};
@@ -250,7 +250,7 @@ dst='<div style="font-size:13px;color:#fc6;font-weight:normal;margin-bottom:4px"
 pick(dst+'何周期目？',C,function(i){var c=i+1,p=['不明'];for(var n=0;n<12;n++)p.push(n+'pt');
 pick(dst+'火時計のpt',p,function(j){snap();if(S.s==0)S.gh=[];S.guF=0;S.guW='';S.ebN='';S.gu=ng;if(!S.gh)S.gh=[];var en={g:ng,s:S.s+1};if(hw)en.how=hw;if(pe)en.pre=pe;S.gh.push(en);S.s++;for(var z=0;z<c-1;z++){var q=cell(z);if(!q.r){q.r='→';q.a=1;q.s=S.s>1?S.s-1:0;}}S.cyc=c;cell(c-1).a=1;note('S'+S.s+(j?':'+(j-1)+'pt':''));add(ci(c)+(j?(j-1)+'-':''),'st');if(erIn)erI();},4);});}
 var ERI=[['ムウ','高設定示唆','#2c3a4a'],['アイオロス','高設定示唆（強）','#4a2c3a'],['それ以外・見てない','','#333']];
-function erI(){lst('ER突入：キャラ紹介の2人目は？',ERI,function(i){if(i==2)return;snap();note('ER紹介'+ERI[i][0]);add('ER紹介:'+ERI[i][0]+'('+ERI[i][1]+')');save();rd();});}
+function erI(nx){nx=nx||function(){};lst('キャラ紹介の2人目は？',ERI,function(i){if(i==2)return nx();snap();note('ER紹介'+ERI[i][0]);add('ER紹介:'+ERI[i][0]+'('+ERI[i][1]+')');save();rd();nx();});}
 function bat(){snap();note('バトル×');add('バトル×');}
 function endL(){var a=[];for(var q=0;q<END.length;q++)a.push([END[q],ENDD[q],'#333']);return a;}
 function sagaB(){lst('サガバトル前の終了画面',endL(),function(i){snap();if(i==5||i==6){if(!S.fs)S.fs=[];S.fs.push({n:i==6?6:4,s:'サガ前'+END[i]});}note('サガ前:'+END[i]);add('サガ前 '+END[i]);save();rd();pick('サガバトルの結果',['〇 千日へ','×'],function(k){if(k)return atEndF(i);snap();var he=hAT();if(he){he.ss=i;he.r+=' 千日';}S.sen=1;note('千日突入');add('千日戦争');save();rd();},2);});}
