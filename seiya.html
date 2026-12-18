@@ -54,11 +54,11 @@ SL=i+1;KEY='seiyaMap'+SL;try{localStorage.setItem('seiyaSlot',SL);}catch(e){}T=n
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function snap(){var j=JSON.stringify(S);if(U.length&&U[U.length-1]==j)return;U.push(j);if(U.length>30)U.shift();try{localStorage.setItem(KEY+'u',JSON.stringify(U));}catch(e){}}
 function $(id){return document.getElementById(id);}
-function add(t,k){var e={t:t,m:S.m,s:S.s,k:k||''};if(S.hp!=null){e.hi=S.hp;S.hp=null;}if(k=='as')e.n=S.at;S.log.push(e);save();rd();}
+function add(t,k){if(EBT){t=EBT+'→'+t;EBT='';}var e={t:t,m:S.m,s:S.s,k:k||''};if(S.hp!=null){e.hi=S.hp;S.hp=null;}if(k=='as')e.n=S.at;S.log.push(e);save();rd();}
 function row(){return S.rows[S.rows.length-1];}
 function cell(i){var r=row();if(!r.c[i])r.c[i]={};return r.c[i];}
 function mk(r,i){for(var a=0;a<S.rows.length;a++)for(var b=0;b<6;b++){var q=S.rows[a].c[b];if(q)delete q.L;}if(!S.rows[r].c[i])S.rows[r].c[i]={};S.rows[r].c[i].L=1;S.lk=[r,i];}
-function note(t){var r=T?T[0]:S.rows.length-1,i=T?T[1]:S.cyc-1;mk(r,i);var c=S.rows[r].c[i];c.n=(c.n?c.n+' ':'')+t;}
+function note(t){if(EBT)t=EBT+'→'+t;var r=T?T[0]:S.rows.length-1,i=T?T[1]:S.cyc-1;mk(r,i);var c=S.rows[r].c[i];c.n=(c.n?c.n+' ':'')+t;}
 function curT(){return !T||T[0]==S.rows.length-1;}
 function shift(){S.sl.shift();S.sl.push('?');for(var i=0;i<S.na.length;i++){if(S.na[i].sk){S.na[i].sk=0;continue;}if(S.na[i].r>0)S.na[i].r--;}}
 function gp(){var c=row().c[S.cyc-1];return c&&c.g?c.g:'';}
@@ -205,11 +205,11 @@ var AS=[['青銅（白文字）','デフォルト','#444',0],['青銅（青文�
 var GU=[['金牛宮','アルデバラン','星矢'],['双児宮','ジェミニ','瞬'],['巨蟹宮','デスマスク','紫龍'],['獅子宮','アイオリア','星矢'],['処女宮','シャカ','瞬'],['天蠍宮','ミロ','氷河'],['磨羯宮','シュラ','紫龍'],['宝瓶宮','カミュ','氷河'],['双魚宮','アフロディーテ','瞬'],['ER','エクストラ','-']];
 function guT(){var g=GU[S.gu||0];return g[0]+' '+g[1]+'／青銅:'+g[2];}
 function guB(){var a=[];for(var i=0;i<GU.length;i++)a.push([GU[i][0]+'（'+GU[i][1]+'）','青銅：'+GU[i][2]+(i==(S.gu||0)?'　← 今ここ':''),i==(S.gu||0)?'#1f4a5a':'#333']);lst('今いる宮（タップで変更）',a,function(i){snap();S.gu=i;save();rd();});}
-var SK=['ブースト×2','ブースト×4','バーニング','Vチャレ','Vストック','Vチャレ＋α','鳳凰Vチャレ','鳳凰Vストック','金牛激震','双児宮アナザー','処女宮 特殊','天蠍宮 特殊'];
+var SK=['ブースト×2','ブースト×4','バーニング','Vチャレ','Vストック','Vチャレ＋α','鳳凰Vチャレ','鳳凰Vストック','金牛激震','双児宮アナザー','天秤EB','人馬EB'];var EBT='';
 function seiki(nx){pick('星輝の加護の恩恵',SK,function(i){sDo(SK[i],nx);},3);}
 var LC=['見てない','白','青','黄','緑','赤','虹'],LT=null;
 function lmAdd(){pick('ランプの色',LC.slice(1),function(c){pick(LC[c+1]+'：報酬は？',['なし'].concat(SK),function(k){snap();if(!S.lm)S.lm=[];S.lm.push({c:LC[c+1],r:k?SK[k-1]:''});add('ランプ手入力:'+LC[c+1]+(k?' '+SK[k-1]:' なし'));save();rd();lmAdd();},3);},3);}
-function sDo(t,nx){nx=nx||function(){};if(LT){LT.r=t;LT=null;}
+function sDo(t,nx){nx=nx||function(){};if(t=='天秤EB'||t=='人馬EB'){var EB=['Vチャレ','Vチャレ＋α','鳳凰Vチャレ','鳳凰Vストック'];return pick(t+'（エピソードボーナス）の報酬は？',EB,function(k){EBT=t;sDo(EB[k],nx);},2);}if(LT){LT.r=t;LT=null;}
 if(t=='Vチャレ'||t=='Vチャレ＋α'||t=='鳳凰Vチャレ'){var gd=t=='鳳凰Vチャレ',op=gd?['失敗→銀v1','成功→金V1']:(t=='Vチャレ'?['×（0個）','〇 銀v1']:['×（0個）','銀v1','銀v2','銀v3','銀v4','銀v5+']);return pick(gd?'鳳凰Vチャレの結果':'銀v何個？（EX込み）',op,function(k){var fl=gd&&k==0,n=gd?(fl?1:k):k;if(fl)gd=false;snap();if(gd)S.sg=(S.sg||0)+n;else S.sv=(S.sv||0)+n;note('星:'+t+(fl?'失敗':'')+(n?vs(n,gd):'×'));add('星輝:'+t+(n?(gd?'金V':'銀v')+n:'×'));save();rd();if(fl||!n||t=='Vチャレ＋α')voice(nx);else nx();},3);}
 if(t=='金牛激震'){var KJ=['V×3','V×5','V×7','鳳凰1＋V6'],KN=[[3,0],[5,0],[7,0],[6,1]];return pick('金牛激震の結果',KJ,function(k){snap();S.sv=(S.sv||0)+KN[k][0];S.sg=(S.sg||0)+KN[k][1];note('金牛激震'+vs(KN[k][0],0)+vs(KN[k][1],1));add('金牛激震'+KJ[k]);save();rd();nx();},2);}
 if(t=='双児宮アナザー'){var a=[];for(var q=2;q<GU.length;q++)a.push(GU[q][0]);return pick('どこまで飛んだ？',a,function(k){snap();S.gu=k+2;S.guF=1;note('アナザー→'+GU[k+2][0]);add('アナザー→'+GU[k+2][0]);save();rd();nx();},3);}
