@@ -210,7 +210,7 @@ function seiki(nx){pick('星輝の加護の恩恵',SK,function(i){sDo(SK[i],nx);
 var LC=['見てない','白','青','黄','緑','赤','虹'],LT=null;
 function lmAdd(){pick('ランプの色',LC.slice(1),function(c){pick(LC[c+1]+'：報酬は？',['なし'].concat(SK),function(k){snap();if(!S.lm)S.lm=[];S.lm.push({c:LC[c+1],r:k?SK[k-1]:''});add('ランプ手入力:'+LC[c+1]+(k?' '+SK[k-1]:' なし'));save();rd();lmAdd();},3);},3);}
 function sDo(t,nx){nx=nx||function(){};if(t=='天秤EB'||t=='人馬EB'){var EB=['Vチャレ','Vチャレ＋α','鳳凰Vチャレ','鳳凰Vストック'];return pick(t+'（エピソードボーナス）の報酬は？',EB,function(k){EBT=t;sDo(EB[k],nx);},2);}if(LT){LT.r=t;LT=null;}
-if(t=='Vチャレ'||t=='Vチャレ＋α'||t=='鳳凰Vチャレ'){var gd=t=='鳳凰Vチャレ',op=gd?['失敗→銀v1','成功→金V1']:(t=='Vチャレ'?['×（0個）','〇 銀v1']:['×（0個）','銀v1','銀v2','銀v3','銀v4','銀v5+']);return pick(gd?'鳳凰Vチャレの結果':'銀v何個？（EX込み）',op,function(k){var fl=gd&&k==0,n=gd?(fl?1:k):k;if(fl)gd=false;snap();if(gd)S.sg=(S.sg||0)+n;else S.sv=(S.sv||0)+n;note('星:'+t+(fl?'失敗':'')+(n?vs(n,gd):'×'));add('星輝:'+t+(n?(gd?'金V':'銀v')+n:'×'));save();rd();if(fl||!n||t=='Vチャレ＋α')voice(nx);else nx();},3);}
+if(t=='Vチャレ'||t=='Vチャレ＋α'||t=='鳳凰Vチャレ'){var gd=t=='鳳凰Vチャレ',op=gd?['失敗→銀v1','成功→金V1']:(t=='Vチャレ'?['×（0個）','〇 銀v1','EX昇格→銀v2','EX昇格→銀v3','EX昇格→銀v4','EX昇格→銀v5+']:['×（0個）','銀v1','銀v2','銀v3','銀v4','銀v5+']);return pick(gd?'鳳凰Vチャレの結果':'銀v何個？（EX込み）',op,function(k){var fl=gd&&k==0,n=gd?(fl?1:k):k;if(fl)gd=false;snap();if(gd)S.sg=(S.sg||0)+n;else S.sv=(S.sv||0)+n;note('星:'+t+(t=='Vチャレ'&&n>1?'→EX':'')+(fl?'失敗':'')+(n?vs(n,gd):'×'));add('星輝:'+t+(n?(gd?'金V':'銀v')+n:'×'));save();rd();if(fl||!n||t=='Vチャレ＋α'||n>1)voice(nx);else nx();},3);}
 if(t=='金牛激震'){var KJ=['V×3','V×5','V×7','鳳凰1＋V6'],KN=[[3,0],[5,0],[7,0],[6,1]];return pick('金牛激震の結果',KJ,function(k){snap();S.sv=(S.sv||0)+KN[k][0];S.sg=(S.sg||0)+KN[k][1];note('金牛激震'+vs(KN[k][0],0)+vs(KN[k][1],1));add('金牛激震'+KJ[k]);save();rd();nx();},2);}
 if(t=='双児宮アナザー'){var a=[];for(var q=2;q<GU.length;q++)a.push(GU[q][0]);return pick('どこまで飛んだ？',a,function(k){snap();S.gu=k+2;S.guF=1;note('アナザー→'+GU[k+2][0]);add('アナザー→'+GU[k+2][0]);save();rd();nx();},3);}
 snap();if(t=='Vストック'){S.sv=(S.sv||0)+1;note('星:'+vs(1,0));}else if(t=='鳳凰Vストック'){S.sg=(S.sg||0)+1;note('星:'+vs(1,1));}else note('星:'+t);add('星輝:'+t);save();rd();nx();}
@@ -218,10 +218,10 @@ function serif(){lst('AT中のセリフ（今の宮の青銅：'+GU[S.gu||0][2]+
 function voice(nx){var auto=typeof nx=='function';lst((auto?'PUSHボイスは？（':'')+'Vチャレ失敗・EX終了時のPUSHボイス'+(auto?'）':''),(auto?[['聞いてない／スキップ','記録しない','#222']]:[]).concat(AV),function(j){var i=auto?j-1:j;if(i<0){if(auto)nx();return;}snap();var k=AV[i][3],nm=AV[i][0].split('（')[0];if(k=='?')kg('どれか',1,'声');else if(k)kgSet(k,'声'+ci(S.cyc));note('声:'+nm);add('声:'+nm);save();rd();if(auto)nx();});}
 function vs(n,g){var a='';for(var q=0;q<n;q++)a+=g?'<b style="color:#fd3">V</b>':'<b style="color:#fff">v</b>';return a;}
 function vch(){if(S.stk!=null)return stkR('ストック分の結果',['〇','×'],function(k,R0){R0.e+=k?'×':'〇';add('ストックV'+(k?'×':'〇'));});
-pick('Vチャレの契機は？',['規定','レア役'],function(src){pick('どのVチャレ？',['Vチャレ','鳳凰V','EX'],function(ty){var gd=ty==1,op=gd?['失敗→銀v1','成功→金V1']:(ty==0?['×（0個）','〇 銀v1']:['×（0個）','銀v1','銀v2','銀v3','銀v4','銀v5+']);
-pick(gd?'鳳凰Vチャレの結果':'Vチャレの結果',op,function(k){var fl=gd&&k==0,n=gd?(fl?1:k):k;if(fl)gd=false;var nm=['V','鳳凰V','EX'][ty],t=nm+(fl?'失敗':'')+(n?(gd?'金V':'銀v')+n:'×');snap();
+pick('Vチャレの契機は？',['規定','レア役'],function(src){pick('どのVチャレ？',['Vチャレ','鳳凰V','EX'],function(ty){var gd=ty==1,op=gd?['失敗→銀v1','成功→金V1']:(ty==0?['×（0個）','〇 銀v1','EX昇格→銀v2','EX昇格→銀v3','EX昇格→銀v4','EX昇格→銀v5+']:['×（0個）','銀v1','銀v2','銀v3','銀v4','銀v5+']);
+pick(gd?'鳳凰Vチャレの結果':'Vチャレの結果',op,function(k){var fl=gd&&k==0,n=gd?(fl?1:k):k;if(fl)gd=false;var nm=['V','鳳凰V','EX'][ty];if(ty==0&&n>1)nm='V→EX';nm=nm,t=nm+(fl?'失敗':'')+(n?(gd?'金V':'銀v')+n:'×');snap();
 if(gd)S.sg=(S.sg||0)+n;else S.sv=(S.sv||0)+n;
-note((src?'レア':'')+nm+(fl?'失敗':'')+(n?vs(n,gd):'×'));if(src==0){reach(t);S.pr=null;}if(ty==1&&!src)kgSet('一輝','鳳凰V');add((src?'レア':'')+t);if(ty==2||fl||(ty==0&&!n))voice(function(){});},3);},3);},2);}
+note((src?'レア':'')+nm+(fl?'失敗':'')+(n?vs(n,gd):'×'));if(src==0){reach(t);S.pr=null;}if(ty==1&&!src)kgSet('一輝','鳳凰V');add((src?'レア':'')+t);if(ty==2||fl||(ty==0&&(!n||n>1)))voice(function(){});},3);},3);},2);}
 function setB(){if(S.s==0)return setB2();
 var st2=function(){pick('ペガサスランプの色は？',LC,function(c){LT=null;if(c){snap();if(!S.lm)S.lm=[];LT={c:LC[c],r:''};S.lm.push(LT);note('ラ'+LC[c]);save();}pick('星輝の加護は？',['なし','あった'],function(k){if(k)seiki(setB2);else setB2();},2);},4);};
 if(S.sv>0){snap();S.sv--;note('<s>'+vs(1,0)+'</s>');add('銀vで継続');return st2();}
