@@ -204,7 +204,7 @@ var AV=[['星矢・弱（白）「オレたちはあきらめない!」','デフ
 var AS=[['青銅（白文字）','デフォルト','#444',0],['青銅（青文字）','当該周期の期待度UP','#1f3d66',0],['青銅（キャラ矛盾）','当該周期の当選濃厚','#6b5a12',1],['一輝','当該周期の当選濃厚','#6b1f1f',1],['黄金（白文字）','当該周期の期待度UP','#444',0],['黄金（青文字）','当該周期の当選濃厚','#1f3d66',1],['ムウ','今の周期から3周期以内の当選濃厚','#1f5a3a',2],['サガ（白文字）','当該周期の当選濃厚','#444',1],['サガ（青文字）','当該＋次の1周期の当選濃厚','#4b2470',3],['アイオロス','当該＋次の1周期の当選濃厚','#4b2470',3]];
 var GU=[['金牛宮','アルデバラン','星矢'],['双児宮','ジェミニ','瞬'],['巨蟹宮','デスマスク','紫龍'],['獅子宮','アイオリア','星矢'],['処女宮','シャカ','瞬'],['天蠍宮','ミロ','氷河'],['磨羯宮','シュラ','紫龍'],['宝瓶宮','カミュ','氷河'],['双魚宮','アフロディーテ','瞬'],['ER','エクストラ','-']];
 var CI9='①②③④⑤⑥⑦⑧⑨';function gN(i){return i>=9?'ER（エクストラ）':CI9.charAt(i)+GU[i][0]+'（'+GU[i][1]+'）';}
-function guT(){var i=S.gu||0,g=GU[i];return i>=9?'宮 <b>ER（エクストラ）</b>｜負けるまで継続':'宮 <b>'+CI9.charAt(i)+g[0]+' '+g[1]+'</b>｜あと'+(9-i)+'宮でER <span style="color:#aa9;font-size:11px">青銅:'+g[2]+'</span>';}
+function guT(){var i=S.gu||0,g=GU[i];if(S.sen)return '<b>千日戦争</b>（上位AT）';return i>=9?'宮 <b>ER（エクストラ）</b>｜負けるまで継続':'宮 <b>'+CI9.charAt(i)+g[0]+' '+g[1]+'</b>｜あと'+(9-i)+'宮でER <span style="color:#aa9;font-size:11px">青銅:'+g[2]+'</span>';}
 function ghL(){if(!S.gh)S.gh=[];return S.gh.length?S.gh[S.gh.length-1]:null;}
 function gTo(tg,flow,how,eb){if(flow){S.gu=tg;S.guF=1;S.guW=how||'';if(eb)S.ebN=eb;return;}
 if(how=='アナザー'){S.gu=tg;S.guF=0;var l=ghL();if(l&&l.s==S.s){l.g=tg;l.how='アナザー';if(eb)l.pre=eb;}return;}
@@ -232,19 +232,22 @@ pick('Vチャレの契機は？',['規定','レア役'],function(src){pick('ど�
 pick(gd?'鳳凰Vチャレの結果':'Vチャレの結果',op,function(k){var fl=gd&&k==0,n=gd?(fl?1:k):k;if(fl)gd=false;var nm=['V','鳳凰V','EX'][ty];if(ty==0&&n>1)nm='V→EX';nm=nm,t=nm+(fl?'失敗':'')+(n?(gd?'金V':'銀v')+n:'×');snap();
 if(gd)S.sg=(S.sg||0)+n;else S.sv=(S.sv||0)+n;
 note((src?'レア':'')+nm+(fl?'失敗':'')+(n?vs(n,gd):'×'));if(ty==1&&!src)kgSet('一輝','鳳凰V');if(src==0){reach(t);S.pr=null;}add((src?'レア':'')+t);if(ty==2||fl||(ty==0&&(!n||n>1)))voice(function(){});},3);},3);},2);}
-function hdB(){var g=S.gu||0;return '<div style="font-size:13px;color:#fc6;font-weight:normal;margin-bottom:4px">'+S.s+'セット目 '+gN(g)+' 勝ち<br>→ '+(S.s+1)+'セット目 '+(g>=9?'ER続行':gN(Math.min(g+1,9))+'へ')+'</div>';}
+function hdB(){var g=S.gu||0;if(S.sen)return '<div style="font-size:13px;color:#fc6;font-weight:normal;margin-bottom:4px">'+S.s+'セット目 千日バトル 勝ち<br>→ '+(S.s+1)+'セット目へ</div>';return '<div style="font-size:13px;color:#fc6;font-weight:normal;margin-bottom:4px">'+S.s+'セット目 '+gN(g)+' 勝ち<br>→ '+(S.s+1)+'セット目 '+(g>=9?'ER続行':gN(Math.min(g+1,9))+'へ')+'</div>';}
 var ERO=[['シャカ','金髪ロングで目を閉じてる → 高設定示唆','#3a3a1f'],['ジェミニ','顔が2つ付いた兜 → 設定4以上確定','#5a1f3a'],['それ以外・わからない','','#333']];
 function setB(){if(S.s==0)return setB2();
-if((S.gu||0)>=9)return lst('ERバトルの相手は？',ERO,function(o){if(o==1)fl(4,'ERジェミニ');else if(o==0){snap();note('ER相手シャカ');add('ER相手シャカ(高設定示唆)');save();rd();}
+if((S.gu||0)>=9&&!S.sen)return lst('ERバトルの相手は？',ERO,function(o){if(o==1)fl(4,'ERジェミニ');else if(o==0){snap();note('ER相手シャカ');add('ER相手シャカ(高設定示唆)');save();rd();}
 var op=S.sv>0?null:((S.sg||0)>0?['自力突破','金Vで継続','負けた→サガへ']:['勝った','負けた→サガへ']);if(!op)return erI(function(){setB1();});
 pick(hdB()+'ERのバトルは？',op,function(k){if(op[k]=='負けた→サガへ')return sagaB();if(op[k]=='金Vで継続'){snap();S.sg--;bN('金V復活→勝ち');}else{snap();bN('自力勝ち');}erI(function(){setB1(1);});},3);});
 setB1();}
 function setB1(dn){var hd=hdB();
 var st2=function(){pick(hd+'ペガサスランプの色は？',LC,function(c){LT=null;if(c){snap();if(!S.lm)S.lm=[];LT={c:LC[c],r:''};S.lm.push(LT);note('ラ'+LC[c]);save();}pick('星輝の加護は？',['なし','あった'],function(k){if(k)seiki(setB2);else setB2();},2);},4);};
 if(dn)return st2();
+if(S.kor){snap();bN('降臨で勝ち('+S.kor+')');S.kor=null;return st2();}
 if(S.sv>0){snap();S.sv--;bN('銀v解放→勝ち');return st2();}
 if((S.sg||0)>0){var o=['自力突破','金Vで継続'];return pick(hd+'前のセットのバトルは？',o,function(k){var w=o[k];snap();if(w=='金Vで継続'){S.sg--;bN('金V復活→勝ち');}else bN('自力勝ち');st2();},3);}
 snap();bN('自力勝ち');st2();}
+var KOK=['強チェリー','チャンス目','弱チェリー','スイカ','小宇宙目','千日バトル勝利','星輝','その他'],KOR=['降臨なし','ミロ（5pt〜）','アイオリア（10pt〜）','シャカ（20pt〜）','降臨・同行見逃し'];
+function kor(){pick('黄金降臨チャンスの契機は？',KOK,function(a){pick('黄金降臨チャンスの結果は？',KOR,function(r){snap();if(!S.ko)S.ko=[];S.ko.push({k:KOK[a],r:r});var nm=KOR[r].replace(/（.*）/,'');if(r){S.kor=r==4?'同行?':nm;note('降臨'+(r==4?'':nm));}else note('降臨×');add('黄金降臨('+KOK[a]+'):'+KOR[r]);save();rd();},1);},3);}
 function bN(t){var x='S'+S.s+'バトル '+t;note(x);add(x);}
 function stk(){var a=[];if(S.sv)a.push('銀v'+S.sv);if(S.sg)a.push('金V'+S.sg);return a.join(' ');}
 function setB2(){var g0=S.gu||0,ng=S.guF?g0:(S.s==0?0:Math.min(g0+1,GU.length-1)),hw=S.guF?(S.guW||''):'',pe=S.ebN||'',
@@ -257,7 +260,7 @@ function bat(){snap();note('バトル×');add('バトル×');}
 function endL(){var a=[];for(var q=0;q<END.length;q++)a.push([END[q],ENDD[q],'#333']);return a;}
 function sagaB(){lst('サガバトル前の終了画面',endL(),function(i){snap();if(i==5||i==6){if(!S.fs)S.fs=[];S.fs.push({n:i==6?6:4,s:'サガ前'+END[i]});}note('サガ前:'+END[i]);add('サガ前 '+END[i]);save();rd();pick('サガバトルの結果',['〇 千日へ','×'],function(k){if(k)return atEndF(i);snap();var he=hAT();if(he){he.ss=i;he.r+=' 千日';}S.sen=1;note('千日突入');add('千日戦争');save();rd();},2);});}
 function atEnd(){lst('AT終了画面',endL(),atEndF);}
-function atEndF(i){numIn('獲得枚数（なければそのまま決定）',function(n){pick('終了後の天井',['AT後','上位CZ失敗後','上位AT後'],function(k){var up=k==2;snap();var he=hAT();if(he){he.mai=n;he.scr=i;}if(i==5||i==6){if(!S.fs)S.fs=[];S.fs.push({n:i==6?6:4,s:END[i]});}add((n?n+'枚 ':'')+END[i],'ae');S.m='N';S.s=0;S.sv=0;S.sg=0;S.tj=['AT後','上位CZ失敗後','上位AT後'][k];if(up||S.sen){var R0=row();R0.e=(R0.e?R0.e+' ':'')+'千日終了';R0.k=S.sl[0];S.rows.push({c:[],e:''});S.cyc=1;var old=S.sl.slice();S.sl=['≤3','?','?','?','?'];YU=1;pick('有利区間は切れた？',['切れた（周期天井リセット）','切れてない（先の分を引き継ぐ）','不明'],function(u){if(u==1){snap();S.sl=old;if(S.sl[0]=='?'||S.sl[0]=='≤4'||S.sl[0]=='≠6')S.sl[0]='≤3';save();rd();}ICH=1;pkI('AT終了後のアイキャッチ（出なければ閉じる）');},1);}S.sen=0;cell(S.cyc-1);S.lp=[S.rows.length-1,S.cyc-1];save();rd();if(!YU){ICH=1;pkI('AT終了後のアイキャッチ（出なければ閉じる）');}YU=0;},3);});}
+function atEndF(i){numIn('獲得枚数（なければそのまま決定）',function(n){pick('終了後の天井',['AT後','上位CZ失敗後','上位AT後'],function(k){var up=k==2;snap();var he=hAT();if(he){he.mai=n;he.scr=i;}if(i==5||i==6){if(!S.fs)S.fs=[];S.fs.push({n:i==6?6:4,s:END[i]});}add((n?n+'枚 ':'')+END[i],'ae');S.m='N';S.s=0;S.sv=0;S.sg=0;S.kor=null;S.tj=['AT後','上位CZ失敗後','上位AT後'][k];if(up||S.sen){var R0=row();R0.e=(R0.e?R0.e+' ':'')+'千日終了';R0.k=S.sl[0];S.rows.push({c:[],e:''});S.cyc=1;var old=S.sl.slice();S.sl=['≤3','?','?','?','?'];YU=1;pick('有利区間は切れた？',['切れた（周期天井リセット）','切れてない（先の分を引き継ぐ）','不明'],function(u){if(u==1){snap();S.sl=old;if(S.sl[0]=='?'||S.sl[0]=='≤4'||S.sl[0]=='≠6')S.sl[0]='≤3';save();rd();}ICH=1;pkI('AT終了後のアイキャッチ（出なければ閉じる）');},1);}S.sen=0;cell(S.cyc-1);S.lp=[S.rows.length-1,S.cyc-1];save();rd();if(!YU){ICH=1;pkI('AT終了後のアイキャッチ（出なければ閉じる）');}YU=0;},3);});}
 function tgl(){snap();if(S.m=='A'){add('通常へ','ae');S.m='N';S.s=0;S.sv=0;S.sg=0;}else{hA('手動','AT');atS('AT');}save();rd();}
 function undo(){var cur=JSON.stringify(S);while(U.length&&U[U.length-1]==cur)U.pop();if(!U.length)return;var P=JSON.parse(U[U.length-1]),l;if(P.log.length<S.log.length){var a=[];for(var q=P.log.length;q<S.log.length;q++)a.push(S.log[q].t);l=a.join('・');}else l='直前の変更（記録なし）';pick('「'+l+'」を取り消す？',['取り消す'],function(){S=JSON.parse(U.pop());try{localStorage.setItem(KEY+'u',JSON.stringify(U));}catch(e){}save();rd();},1);}
 function nw(){pick('全部消して新規にする？（取消で戻せる）',['新規にする'],function(){snap();S=def();save();rd();},1);}
@@ -338,6 +341,7 @@ var LM=S.lm||[];{h+='<div style="background:#1a1a1a;border-radius:8px;padding:8p
 for(var l=1;l<LC.length;l++){var n0=0,g0=0,rw0={};for(var m=0;m<LM.length;m++)if(LM[m].c==LC[l]){n0++;if(LM[m].r){g0++;rw0[LM[m].r]=(rw0[LM[m].r]||0)+1;}}
 if(!n0)continue;var rs0=[];for(var kk in rw0)rs0.push(kk+' '+rw0[kk]+'回');h+='<div><b>'+LC[l]+'</b>：'+g0+'/'+n0+' <span style="color:#9cf">'+Math.round(g0*100/n0)+'%</span>'+(rs0.length?'<div style="font-size:11px;color:#aaa;margin-left:12px">'+rs0.join('・')+'</div>':'')+'</div>';}
 h+='</div>';}
+var KO=S.ko||[];if(KO.length){var kn=0,kr=[0,0,0,0,0];for(var y=0;y<KO.length;y++){kr[KO[y].r]++;if(KO[y].r)kn++;}h+='<div style="background:#1a1a1a;border-radius:8px;padding:8px;margin-top:8px;font-size:13px;line-height:1.8"><b>黄金降臨チャンス</b>：降臨 '+kn+'/'+KO.length+'<div style="font-size:12px;color:#ccc">ミロ '+kr[1]+'・<span style="color:#fc6">アイオリア '+kr[2]+'</span>・<span style="color:#f99">シャカ '+kr[3]+'</span>・同行見逃し '+kr[4]+'</div><div style="font-size:11px;color:#999">10pt・20pt（アイオリア・シャカ）は高設定ほど出やすい</div></div>';}
 var KH=S.kh||[],kc={},kx={},nu=0;for(var y=0;y<KH.length;y++){var P=KH[y];if(P.n)kc[P.n]=(kc[P.n]||0)+1;else nu++;for(var z=0;z<(P.x||[]).length;z++)if(P.x[z]!=P.n)kx[P.x[z]]=(kx[P.x[z]]||0)+1;}
 h+='<div style="background:#1a1a1a;border-radius:8px;padding:8px;margin-top:8px;font-size:13px;line-height:1.8"><b>加護（終わった期間 '+KH.length+'）</b> <span style="font-size:11px;color:#888">確定だけ集計</span>';
 for(var y2=0;y2<5;y2++){var n=KD[y2],a2=kc[n]||0,b2=kx[n]||0,sp=y2==1||y2==3?'':'';var ext=(n=='一輝'||n=='紫龍')?'／否定'+b2+(a2+b2?' → <b style="color:#9cf">'+Math.round(a2*100/(a2+b2))+'%</b>（'+(a2+b2)+'期間）':''):'';
@@ -371,7 +375,7 @@ h+='<span class="tg" style="background:'+(A?'#5a2f86':'#2c2c2c')+'">'+(A?'AT'+S.
 h+=''+'<span class="tg" onclick="eCyc()" style="font-size:16px;font-weight:bold">'+ci(S.cyc)+'周期</span></div>';
 h+='<div><button class="hb" style="background:#2a3a2a" onclick="rl()">↻</button><button class="hb" style="background:#1f4a5a" onclick="slotB()">S'+SL+(S.nm?':'+S.nm.slice(0,5):'')+'</button><button class="hb" onclick="out()">出力</button><button class="hb" onclick="nw()">新規</button></div></div>';
 h+='<div class="ln" style="font-size:13px"><span class="tg" onclick="eTj()">'+S.tj+'</span>CZ間'+t[0]+' / AT間'+t[1]+' / 最大'+t[2]+'周期</div>';
-if(A)h+='<div class="ln" style="font-size:14px">ストック　<b style="color:#fff">銀v '+(S.sv||0)+'個</b>　<b style="color:#fd3">金V '+(S.sg||0)+'個</b></div>';if(A)h+='<div class="ln" onclick="guB()" style="background:#3d3214;border-radius:6px;padding:2px 6px">'+guT()+' <span style="color:#99a;font-size:11px">（タップで宮表）</span></div>';
+if(A)h+='<div class="ln" style="font-size:14px">ストック　<b style="color:#fff">銀v '+(S.sv||0)+'個</b>　<b style="color:#fd3">金V '+(S.sg||0)+'個</b>'+(S.kor?'　<b style="color:#fc6">降臨'+S.kor+'（次バトル勝ち濃厚）</b>':'')+'</div>';if(A)h+='<div class="ln" onclick="guB()" style="background:#3d3214;border-radius:6px;padding:2px 6px">'+guT()+' <span style="color:#99a;font-size:11px">（タップで宮表）</span></div>';
 h+='<div class="ln" onclick="eKg()">加護：'+kgHtml()+(flMax()?' <b style="background:#a0285a;color:#fff;padding:1px 6px;border-radius:5px;margin-left:6px">'+(flMax()==6?'設定6':'設定'+flMax()+'以上')+'確定</b>':'')+'</div>';
 var lt=S.log.length?S.log[S.log.length-1].t:'なし';
 h+=T?'<div class="ln" onclick="T=null;rd()" style="background:#4a1840;border-radius:6px;padding:2px 6px">選択中：<b style="color:#f5c">'+(T[0]+1)+'行目'+C[T[1]]+'</b>（ここに入力／タップで解除）</div>':'<div class="ln" style="background:#0d2a33;border-radius:6px;padding:2px 6px">最後：<b style="color:#6ef">'+lt+'</b></div>';
@@ -380,7 +384,7 @@ $('lg').innerHTML=HP?hisH():mapH();var lg=$('lg');lg.scrollTop=HP?0:lg.scrollHei
 var p;
 if(HP){$('pn').innerHTML='<div class="g" style="grid-template-columns:repeat(3,1fr)">'+B('＋追加','hNew()','background:#2f5d2f')+B('履歴コピー','hCp()','background:#1f4a5a')+B('取消','undo()','background:#633')+'</div>';return;}
 p='<div class="g" style="grid-template-columns:repeat(4,1fr)">';
-if(A)p+=B(S.s?'次の<br>セットへ':'セット1<br>開始','setB()','background:#5a2f86;font-size:15px;line-height:1.2')+B('周期×','cxA()')+B('Vチャレ','vch()','background:#7a2a63')+B('AT終','atEnd()','background:#5a2f86')+'</div><div class="g" style="grid-template-columns:repeat(5,1fr)">'+B('セリフ','serif()','background:#3a3a5c;font-size:14px')+B('ボイス','voice()','background:#3a3a5c;font-size:14px')+B('星輝','seiki()','background:#6b5a12;font-size:15px')+B('取消','undo()','background:#633;font-size:15px')+B('▶通常','tgl()','background:#244;font-size:14px');
+if(A)p+=B(S.s?'次の<br>セットへ':'セット1<br>開始','setB()','background:#5a2f86;font-size:15px;line-height:1.2')+B('周期×','cxA()')+(S.sen?B('黄金降臨','kor()','background:#8a6a12'):B('Vチャレ','vch()','background:#7a2a63'))+B('AT終','atEnd()','background:#5a2f86')+'</div><div class="g" style="grid-template-columns:repeat(5,1fr)">'+B('セリフ','serif()','background:#3a3a5c;font-size:14px')+B('ボイス','voice()','background:#3a3a5c;font-size:14px')+B('星輝','seiki()','background:#6b5a12;font-size:15px')+B('取消','undo()','background:#633;font-size:15px')+B('▶通常','tgl()','background:#244;font-size:14px');
 else p+=B('周期×','cx()')+B('WAY','wayB()','background:#2f5d2f')+B('影','kage()','background:#3a3a5c')+B('直撃','choku()','background:#7a2a63')+'</div><div class="g" style="grid-template-columns:repeat(4,1fr)">'+B('天井','tenB()','background:#7a6a12')+'<div></div>'+B('取消','undo()','background:#633')+B('▶AT','tgl()','background:#5a2f86');
 p+='</div><div class="g" style="grid-template-columns:repeat(5,1fr)"><button onclick="pkW()">下部</button><button onclick="pkI()">IC</button><button onclick="pkK()">カード</button><button onclick="pkR()">レア</button><button onclick="pkO()">他</button></div>';
 $('pn').innerHTML=p;}
