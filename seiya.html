@@ -60,7 +60,7 @@ function cell(i){var r=row();if(!r.c[i])r.c[i]={};return r.c[i];}
 function mk(r,i){for(var a=0;a<S.rows.length;a++)for(var b=0;b<6;b++){var q=S.rows[a].c[b];if(q)delete q.L;}if(!S.rows[r].c[i])S.rows[r].c[i]={};S.rows[r].c[i].L=1;S.lk=[r,i];}
 function note(t){var r=T?T[0]:S.rows.length-1,i=T?T[1]:S.cyc-1;mk(r,i);var c=S.rows[r].c[i];c.n=(c.n?c.n+' ':'')+t;}
 function curT(){return !T||T[0]==S.rows.length-1;}
-function shift(){S.sl.shift();S.sl.push('?');for(var i=0;i<S.na.length;i++)if(S.na[i].r>0)S.na[i].r--;}
+function shift(){S.sl.shift();S.sl.push('?');for(var i=0;i<S.na.length;i++){if(S.na[i].sk){S.na[i].sk=0;continue;}if(S.na[i].r>0)S.na[i].r--;}}
 function gp(){var c=row().c[S.cyc-1];return c&&c.g?c.g:'';}
 function kg(name,lv,src){
 src=src+ci(S.cyc);
@@ -80,7 +80,7 @@ if(S.kg.c.length)return S.kg.c.join('・')+' ?'+xs;
 return '<span style="color:#777">不明</span>'+xs;
 }
 function setR(a,b,v){for(var i=a;i<b;i++){var x=S.sl[i];if(x=='?'||(x=='≠6'&&v!='≠6'))S.sl[i]=v;}}
-function nt(x,r){S.na.push({cy:S.cyc,t:x+'['+ci(S.cyc)+']',r:r||5,tot:r||5,s0:S.rows.length-1,nd:x.indexOf('①2')>=0?2:(x.indexOf('①1')>=0?1:0)});}
+function nt(x,r,sk){S.na.push({cy:S.cyc,t:x+'['+ci(S.cyc)+']',r:r||5,tot:r||5,sk:sk?1:0,s0:S.rows.length-(sk?0:1),nd:x.indexOf('①2')>=0?2:(x.indexOf('①1')>=0?1:0)});}
 function bad(v,i){
 if(v=='≤2')return i>2;if(v=='≤3')return i>3;if(v=='≤4')return i>4;if(v=='≠6')return i==6;
 var k=C.indexOf(v);if(k>=0)return i!=k+1;return false;
@@ -113,8 +113,8 @@ var WC=['#333','#1f3d66','#6b5a12','#1f5a3a'];
 var IC=[
 ['星矢','🟦','星矢','デフォルト',null],
 ['貴鬼','🟦','貴鬼＆辰巳','デフォルト',null],
-['青銅4人','🟦','青銅聖闘士4人','先3回とも6周期なし',function(){setR(0,3,'≠6');nt('青銅 先3回⑥なし',3);}],
-['魔鈴','🟩','魔鈴＆シャイナ','先3回とも3周期以内',function(){setR(0,3,'≤3');nt('魔鈴 先3回3周以内',3);}],
+['青銅4人','🟦','青銅聖闘士4人','次の3回とも6周期なし(当該含まず)',function(){setR(1,4,'≠6');nt('青銅 次3回⑥なし',3,1);}],
+['魔鈴','🟩','魔鈴＆シャイナ','次の3回とも3周期以内(当該含まず)',function(){setR(1,4,'≤3');nt('魔鈴 次3回3周以内',3,1);}],
 ['アフロ','🟦','アフロディーテ＆デスマスク','今の周期で当たる or 先に1周期あり（示唆）',function(){nt('当該or先に①1+?');}],
 ['サガ','🟦','サガ＆ジェミニ','今の周期で当たる or 先に1周期あり（濃厚）',function(){nt('当該or先に①1+');}],
 ['ムウ','🟦','アルデバラン＆ムウ','今の周期 or 先に1周期あり＋近くに1周期の示唆',function(){nt('当該or先に①1+・近く①?');}],
@@ -176,7 +176,7 @@ note(t);add(t);});}
 function cxA(){snap();var c=cell(S.cyc-1);c.r='→';c.a=1;c.s=S.s;mk(S.rows.length-1,S.cyc-1);add(ci(S.cyc)+'→');S.cyc=Math.min(S.cyc+1,6);save();rd();}
 function cx(){if(past())return pEd('×');snap();var c=cell(S.cyc-1);c.r='×';S.lp=[S.rows.length-1,S.cyc-1];mk(S.lp[0],S.lp[1]);add(gp()+ci(S.cyc)+'×');S.cyc=Math.min(S.cyc+1,6);save();rd();}
 function reach(tag){var A=S.m=='A',c=cell(S.cyc-1);c.r='〇';c.a=A;c.s=S.s;var R0=row();R0.e=(R0.e?R0.e+' ':'')+tag;R0.k=S.sl[0];S.pr=S.rows.length-1;S.lp=[S.pr,S.cyc-1];mk(S.pr,S.cyc-1);
-for(var q=0;q<S.na.length;q++){var a=S.na[q];if(a.r>0){a.hc=a.hc||[];a.hc.push(S.cyc);if(S.cyc==1)a.h=(a.h||0)+1;}}
+for(var q=0;q<S.na.length;q++){var a=S.na[q];if(a.r>0&&!a.sk){a.hc=a.hc||[];a.hc.push(S.cyc);if(S.cyc==1)a.h=(a.h||0)+1;}}
 S.lc=S.cyc;S.rows.push({c:[],e:''});shift();S.cyc=1;if(!A){if(tag!='直撃')kgX('一輝');kgReset();}}
 function rs(t){if(S.pr!=null&&S.rows[S.pr])S.rows[S.pr].e+=t;S.pr=null;}
 function wayB(){if(past())return pEd('〇');if(S.stk!=null)return stkR('ストック分のWAYの結果',['〇 AT','×'],function(k,R0){if(!k){hA('ストック','CZ〇 AT');R0.e+='→AT'+(S.at+1);atS('ストックway〇');}else{hA('ストック','CZ×');R0.e+='×';add('ストックway×');ICH=1;pkI('CZ失敗後のアイキャッチ（出なければ閉じる）');}});snap();var g0=gp();reach('CZ');add(g0+ci(S.lc)+'聖域〇');wayP();}
