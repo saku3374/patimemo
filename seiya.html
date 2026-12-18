@@ -82,7 +82,7 @@ return '<span style="color:#777">不明</span>'+xs;
 function setR(a,b,v){for(var i=a;i<b;i++){var x=S.sl[i];if(x=='?'||(x=='≠6'&&v!='≠6'))S.sl[i]=v;}}
 function nt(x,r,sk){S.na.push({cy:S.cyc,t:x+'['+ci(S.cyc)+']',r:r||5,tot:r||5,sk:sk?1:0,s0:S.rows.length-(sk?0:1),nd:x.indexOf('①2')>=0?2:(x.indexOf('①1')>=0?1:0)});}
 function bad(v,i){
-if(v=='≤2')return i>2;if(v=='≤3')return i>3;if(v=='≤4')return i>4;if(v=='≠6')return i==6;
+if(v&&v.charAt(0)=='≤')return i>+v.slice(1);if(v=='≠6')return i==6;
 var k=C.indexOf(v);if(k>=0)return i!=k+1;return false;
 }
 var W=[
@@ -130,7 +130,7 @@ var RR=['弱🍒','強🍒','スイカ','チャンス目','強小宇宙','小宇
 var END=['デフォ','3人','4人','5人','走る青銅','マリンシャイナ','沙織','一輝'];
 var OT=['メモ…','HC','HC直撃','クジラッキー','ER相手ジェミニ','聖域','火時計赤','夕','火時計St','鳳凰Vストック','ブースト×2','ブースト×4','ER','サガ','千日','幻魔','金7','リセ判明','据え判明','上位CZ×'];
 var TK=['AT後','リセ後','上位CZ失敗後','上位AT後'];
-var SV=['?','①','②','③','④','⑤','⑥','≤2','≤3','≤4','≠6','偶?','奇?'];
+var SV=['?','①','②','③','④','⑤','⑥','≤2','≤3','≤4','≤5','≠6','偶?','奇?'];
 var KM=['クリア','星矢【確】','氷河【確】','紫龍【確】','瞬【確】','一輝【確】'];
 
 /* overlay */
@@ -201,7 +201,7 @@ var AV=[['星矢・弱（白）「オレたちはあきらめない!」','デフ
 ['紫龍（緑）「昇れ龍よ!天高く!」','紫龍の加護 濃厚','#1f5a3a','紫龍'],
 ['瞬（ピンク）「僕は戦う!見ていて兄さん!」','瞬の加護 濃厚','#7a2a5c','瞬'],
 ['一輝（赤）「オレについて来い!」','一輝の加護 濃厚','#6b1f1f','一輝']];
-var AS=[['青銅（白文字）','デフォルト','#444',0],['青銅（青文字）','当該周期の期待度UP','#1f3d66',0],['青銅（キャラ矛盾）','当該周期の当選濃厚','#6b5a12',1],['一輝','当該周期の当選濃厚','#6b1f1f',1],['黄金（白文字）','当該周期の期待度UP','#444',0],['黄金（青文字）','当該周期の当選濃厚','#1f3d66',1],['ムウ','3周期以内の当選濃厚','#1f5a3a',2],['サガ（白文字）','当該周期の当選濃厚','#444',1],['サガ（青文字）','当該＋次の1周期の当選濃厚','#4b2470',3],['アイオロス','当該＋次の1周期の当選濃厚','#4b2470',3]];
+var AS=[['青銅（白文字）','デフォルト','#444',0],['青銅（青文字）','当該周期の期待度UP','#1f3d66',0],['青銅（キャラ矛盾）','当該周期の当選濃厚','#6b5a12',1],['一輝','当該周期の当選濃厚','#6b1f1f',1],['黄金（白文字）','当該周期の期待度UP','#444',0],['黄金（青文字）','当該周期の当選濃厚','#1f3d66',1],['ムウ','今の周期から3周期以内の当選濃厚','#1f5a3a',2],['サガ（白文字）','当該周期の当選濃厚','#444',1],['サガ（青文字）','当該＋次の1周期の当選濃厚','#4b2470',3],['アイオロス','当該＋次の1周期の当選濃厚','#4b2470',3]];
 var GU=[['金牛宮','アルデバラン','星矢'],['双児宮','ジェミニ','瞬'],['巨蟹宮','デスマスク','紫龍'],['獅子宮','アイオリア','星矢'],['処女宮','シャカ','瞬'],['天蠍宮','ミロ','氷河'],['磨羯宮','シュラ','紫龍'],['宝瓶宮','カミュ','氷河'],['双魚宮','アフロディーテ','瞬'],['ER','エクストラ','-']];
 var CI9='①②③④⑤⑥⑦⑧⑨';function gN(i){return i>=9?'ER（エクストラ）':CI9.charAt(i)+GU[i][0]+'（'+GU[i][1]+'）';}
 function guT(){var i=S.gu||0,g=GU[i];return i>=9?'宮 <b>ER（エクストラ）</b>｜負けるまで継続':'宮 <b>'+CI9.charAt(i)+g[0]+' '+g[1]+'</b>｜あと'+(9-i)+'宮でER <span style="color:#aa9;font-size:11px">青銅:'+g[2]+'</span>';}
@@ -224,7 +224,7 @@ if(t=='Vチャレ'||t=='Vチャレ＋α'||t=='鳳凰Vチャレ'){var gd=t=='鳳�
 if(t=='金牛激震'){var KJ=['V×3','V×5','V×7','鳳凰1＋V6'],KN=[[3,0],[5,0],[7,0],[6,1]];return pick('金牛激震の結果',KJ,function(k){snap();S.sv=(S.sv||0)+KN[k][0];S.sg=(S.sg||0)+KN[k][1];note('金牛激震'+vs(KN[k][0],0)+vs(KN[k][1],1));add('金牛激震'+KJ[k]);save();rd();nx();},2);}
 if(t=='双児宮アナザー'){var a=[];for(var q=2;q<GU.length;q++)a.push(GU[q][0]);a.push('天秤EB','人馬EB');return pick('どこまで飛んだ？',a,function(k){if(k>=GU.length-2){var eb=a[k];snap();note('アナザー→'+eb);add('アナザー→'+eb);EBH=1;return sDo(eb,onx);}snap();gTo(k+2,!!onx,'アナザー');note('アナザー→'+GU[k+2][0]);add('アナザー→'+GU[k+2][0]);save();rd();nx();},3);}
 snap();if(t=='Vストック'){S.sv=(S.sv||0)+1;note('星:'+vs(1,0));}else if(t=='鳳凰Vストック'){S.sg=(S.sg||0)+1;note('星:'+vs(1,1));}else note('星:'+t);add('星輝:'+t);save();rd();nx();}
-function serif(){lst('AT中のセリフ（今の宮の青銅：'+GU[S.gu||0][2]+'）',AS,function(i){snap();var e=AS[i][3];if(e==1||e==3)S.sl[0]=ci(S.cyc);if(e==3)S.sl[1]='①';if(e==2&&(S.sl[0]=='?'||S.sl[0]=='≤4'))S.sl[0]='≤3';var nm=AS[i][0].replace('（','').replace('）','').replace('文字','');note(nm);add('セリフ:'+nm);save();rd();});}
+function serif(){lst('AT中のセリフ（今の宮の青銅：'+GU[S.gu||0][2]+'）',AS,function(i){snap();var e=AS[i][3];if(e==1||e==3)S.sl[0]=ci(S.cyc);if(e==3)S.sl[1]='①';if(e==2){var up=S.cyc+2,o=S.sl[0];if(up<6&&(o=='?'||o=='≠6'||o=='偶?'||o=='奇?'||(o.charAt(0)=='≤'&&+o.slice(1)>up)))S.sl[0]='≤'+up;}var nm=AS[i][0].replace('（','').replace('）','').replace('文字','');note(nm);add('セリフ:'+nm);save();rd();});}
 function voice(nx){var auto=typeof nx=='function';lst((auto?'PUSHボイスは？（':'')+'Vチャレ失敗・EX終了時のPUSHボイス'+(auto?'）':''),(auto?[['聞いてない／スキップ','記録しない','#222']]:[]).concat(AV),function(j){var i=auto?j-1:j;if(i<0){if(auto)nx();return;}snap();var k=AV[i][3],nm=AV[i][0].split('（')[0];if(k=='?')kg('どれか',1,'声');else if(k)kgSet(k,'声'+ci(S.cyc));note('声:'+nm);add('声:'+nm);save();rd();if(auto)nx();});}
 function vs(n,g){var a='';for(var q=0;q<n;q++)a+=g?'<b style="color:#fd3">V</b>':'<b style="color:#fff">v</b>';return a;}
 function vch(){if(S.stk!=null)return stkR('ストック分の結果',['〇','×'],function(k,R0){R0.e+=k?'×':'〇';add('ストックV'+(k?'×':'〇'));});
