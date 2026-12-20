@@ -2,390 +2,114 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="パチ管理">
-<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADbklEQVR42u3bPW4TURiF4bFxA9QBUqShoAApy0CCNEikQQQkKlgDC2ANgIQoCKKhSMHPClgCKWgpgAUkdL50KI7HSI7m+2bm8rxykTSxfefo/MSeydUvDxugjVkpxSmglakjAHFg/VhppAo4B4gDHcaKXIHOAbEC4oBYAefAIJ2jsA5wDugc4BwgDhAHBto5lA5wDhAHTFlwDhAHBhkrcgWrxGHJQqyAOGDKgnPAWgHngM6BemIliaPnXx13V1x8cqMScZBF0JFGS2RKGWOXSKQ4Sol7UEaGPsIuX6BzHL04dPEy9BF2zrOgsXLc9orf7b8JPab775/+/fnt7rPki5T27Pf2Hizr48Lj6xGx0oQ80pXx/9B+kgEXMSRWjl8eUkayPpbPfARrhTLGe6o+W6mJ0rU4aIM2eowVjBTigFgRK5wD1goyrINzQOdgHGcQB23QhlgBcaDTziFYqskVawViBaYshjtXOAeIA+sz2fpwt/M/+vv1twUB3tly0BHMD76f/PX8o2s6B3QO6BwY7pRN+Afpr72POW/m8v5O/pP2+OwbB9sLqSJWkOccvgmmkXIOmLKMg3PAlAVxYKidQ+mopnNYKxArMGVhymKMzsE4GMfqWJEr5KFz0IbOAeKAKQuxgmE6B+tgHZwDOgfj4BxI6RzhnLyhI41ennQgz845EO8cxTfBqqkcvgmGqjqHe2WDOHWvrCkLUxbWCgbeOeSKXNE5aEOsgDiQ0DnEiljhHFjbOQrrqMc4fLYCnQM6B0xZEAcq6xxKRzWdw1qBWIEpC1MWYgV1xYpckSurxGHJWrL/cI5w3Curc8CUhSkLZKwV98oGsXSvrM9WoHNA54ApC+JAZZ1D6aimc1grSHMOvmGsmLLUIVZAHEhZK3JFrugctCFWQBzI6BxiRaxwDpxBHCXgscDG7raD7py2U+34OoY4x7mdTfpIVsbymXfhHCXBO+gj2jNCLuLk0qubQe9h/umHC5lUDm5vhvzZ0b1ipJ3zdKSvGwknHP5NsOmtK/PPP13FoLMNvXyzpPfQNCTS+ZFGM6vs/aDbWHEI6KOQgjhQa6zIFegcECsgDiTEiltlwTlgrYBzwJQF5wBxgDhQT+dQOsA5QBwwZcE50KNzMA6sjhW5Ap0DOgeIA2IFnAPWCjgHdA5wDhAHcIo/gpodSTdvWOQAAAAASUVORK5CYII=">
-<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADbklEQVR42u3bPW4TURiF4bFxA9QBUqShoAApy0CCNEikQQQkKlgDC2ANgIQoCKKhSMHPClgCKWgpgAUkdL50KI7HSI7m+2bm8rxykTSxfefo/MSeydUvDxugjVkpxSmglakjAHFg/VhppAo4B4gDHcaKXIHOAbEC4oBYAefAIJ2jsA5wDugc4BwgDhAHBto5lA5wDhAHTFlwDhAHBhkrcgWrxGHJQqyAOGDKgnPAWgHngM6BemIliaPnXx13V1x8cqMScZBF0JFGS2RKGWOXSKQ4Sol7UEaGPsIuX6BzHL04dPEy9BF2zrOgsXLc9orf7b8JPab775/+/fnt7rPki5T27Pf2Hizr48Lj6xGx0oQ80pXx/9B+kgEXMSRWjl8eUkayPpbPfARrhTLGe6o+W6mJ0rU4aIM2eowVjBTigFgRK5wD1goyrINzQOdgHGcQB23QhlgBcaDTziFYqskVawViBaYshjtXOAeIA+sz2fpwt/M/+vv1twUB3tly0BHMD76f/PX8o2s6B3QO6BwY7pRN+Afpr72POW/m8v5O/pP2+OwbB9sLqSJWkOccvgmmkXIOmLKMg3PAlAVxYKidQ+mopnNYKxArMGVhymKMzsE4GMfqWJEr5KFz0IbOAeKAKQuxgmE6B+tgHZwDOgfj4BxI6RzhnLyhI41ennQgz845EO8cxTfBqqkcvgmGqjqHe2WDOHWvrCkLUxbWCgbeOeSKXNE5aEOsgDiQ0DnEiljhHFjbOQrrqMc4fLYCnQM6B0xZEAcq6xxKRzWdw1qBWIEpC1MWYgV1xYpckSurxGHJWrL/cI5w3Curc8CUhSkLZKwV98oGsXSvrM9WoHNA54ApC+JAZZ1D6aimc1grSHMOvmGsmLLUIVZAHEhZK3JFrugctCFWQBzI6BxiRaxwDpxBHCXgscDG7raD7py2U+34OoY4x7mdTfpIVsbymXfhHCXBO+gj2jNCLuLk0qubQe9h/umHC5lUDm5vhvzZ0b1ipJ3zdKSvGwknHP5NsOmtK/PPP13FoLMNvXyzpPfQNCTS+ZFGM6vs/aDbWHEI6KOQgjhQa6zIFegcECsgDiTEiltlwTlgrYBzwJQF5wBxgDhQT+dQOsA5QBwwZcE50KNzMA6sjhW5Ap0DOgeIA2IFnAPWCjgHdA5wDhAHcIo/gpodSTdvWOQAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="apple-touch-icon-flat.png">
 <title>パチ管理</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { touch-action: manipulation; }
-  body {
-    margin: 0; background: #000; color: #f2f2f2;
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    font-size: 15px; line-height: 1.45;
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-  }
-  header {
-    position: sticky; top: 0; z-index: 10;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
-    background: rgba(0,0,0,.94); border-bottom: 1px solid #1f3d28;
-  }
-  #updated { font-size: 13px; color: #a7f3c0; font-variant-numeric: tabular-nums; }
-  #updated .label { color: #8a8a8a; margin-right: 6px; }
-  #reload {
-    min-height: 40px; padding: 8px 18px; border: 1px solid #22c55e; border-radius: 999px;
-    background: #052e16; color: #4ade80; font-size: 15px; font-weight: 600; cursor: pointer;
-    touch-action: manipulation; flex: none;
-  }
-  #reload:active { background: #14532d; }
-  #reload:disabled { opacity: .45; }
-  main { max-width: 860px; margin: 0 auto; padding: 6px 10px 28px; }
-  section { margin-top: 20px; }
-  h2 {
-    font-size: 18px; margin: 0 2px 8px; font-weight: 700;
-    display: flex; align-items: baseline; gap: 8px;
-  }
-  h2 .count { font-size: 13px; color: #4ade80; font-weight: 600; }
-  h3 { font-size: 16px; margin: 22px 2px 8px; color: #bbf7d0; }
-  table {
-    width: 100%; border-collapse: collapse; table-layout: fixed;
-    border: 1px solid #2a2a2a; border-radius: 8px; overflow: hidden;
-  }
-  th, td {
-    padding: 8px 8px; text-align: left; vertical-align: top;
-    border-bottom: 1px solid #222; overflow-wrap: anywhere; word-break: break-word;
-  }
-  th { background: #14532d; color: #dcfce7; font-size: 13px; font-weight: 700; white-space: nowrap; }
-  tbody tr:nth-child(even) td { background: #101410; }
-  tbody tr:last-child td { border-bottom: none; }
-  td .sub { display: block; margin-top: 3px; font-size: 13px; color: #9ca3af; }
-  td.empty { color: #555; }
-  td a { color: #4ade80; font-weight: 600; padding: 6px 2px; display: inline-block; }
-  .ok { color: #4ade80; font-weight: 700; }
-  .ng { color: #f87171; font-weight: 700; }
-  .msg { padding: 14px 10px; color: #9ca3af; border: 1px solid #2a2a2a; border-radius: 8px; background: #0a0a0a; }
-  .msg.error { color: #fca5a5; }
-  details { margin-top: 28px; border-top: 1px solid #1f3d28; }
-  summary {
-    min-height: 52px; display: flex; align-items: center; gap: 8px;
-    font-size: 17px; font-weight: 700; color: #4ade80; cursor: pointer;
-    list-style: none; touch-action: manipulation; padding: 4px 2px;
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "▸"; margin-left: auto; color: #4ade80; }
-  details[open] summary::after { content: "▾"; }
-  .entry { border: 1px solid #2a2a2a; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
-  .entry .head {
-    background: #101410; padding: 8px 10px; font-weight: 700; font-size: 15px;
-    border-bottom: 1px solid #222; overflow-wrap: anywhere;
-  }
-  .entry dl { margin: 0; }
-  .entry .row { display: flex; border-bottom: 1px solid #1c1c1c; }
-  .entry .row:last-child { border-bottom: none; }
-  .entry dt {
-    flex: 0 0 34%; max-width: 150px; padding: 7px 10px; color: #86efac;
-    font-size: 13px; font-weight: 600; overflow-wrap: anywhere;
-  }
-  .entry dd { flex: 1; margin: 0; padding: 7px 10px 7px 0; overflow-wrap: anywhere; word-break: break-word; }
-  .entry dd a { color: #4ade80; font-weight: 600; padding: 6px 2px; display: inline-block; }
-  .note { font-size: 13px; color: #8a8a8a; margin: 6px 2px 0; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}
+body{margin:0;background:#000;color:#f2f2f2;font-family:-apple-system,"Hiragino Sans",sans-serif;font-size:15px;line-height:1.4}
+.top{position:sticky;top:0;z-index:5;background:#000;padding:calc(env(safe-area-inset-top) + 6px) 10px 8px;border-bottom:1px solid #1e1e1e}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.bar .t{font-size:12px;color:#888}
+#reload{border:1px solid #333;background:#111;color:#ccc;border-radius:999px;padding:4px 12px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.shop{position:relative;display:block;text-decoration:none;color:#f2f2f2;background:#121212;border:1px solid #2a2a2a;border-radius:12px;padding:8px 2px 6px;text-align:center;min-height:68px}
+.shop:active{background:#222}
+.shop .n{font-size:15px;font-weight:700;white-space:nowrap}
+.shop .s{font-size:11px;color:#9ca3af;white-space:nowrap}
+.shop .note{display:block;margin-top:3px;font-size:11px;font-weight:700;color:#fca5a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.shop.ng{border-color:#991b1b;background:#1c0a0a}
+.shop .tag{position:absolute;top:-6px;right:-3px;background:#eab308;color:#000;font-size:10px;font-weight:800;border-radius:6px;padding:1px 4px}
+main{padding:10px 10px 30px;max-width:640px;margin:0 auto}
+.soon{background:#1a1505;border:1px solid #854d0e;border-radius:12px;padding:8px 10px;margin-bottom:12px}
+.soon .h{font-size:12px;font-weight:800;color:#facc15;margin-bottom:2px}
+.soon .r{padding:4px 0;border-top:1px solid #3a2e0a}
+.soon .r:first-of-type{border-top:0}
+.soon b{margin-right:6px}
+.soon .sub{display:block;font-size:12px;color:#d6c27a}
+.tabs{display:flex;background:#121212;border-radius:10px;padding:3px;margin-bottom:6px}
+.tab{flex:1;border:0;background:none;color:#aaa;font-size:15px;font-weight:600;padding:8px 0;border-radius:8px}
+.tab.on{background:#14532d;color:#fff}
+.tab .c{font-size:11px;margin-left:4px;background:#991b1b;color:#fff;border-radius:999px;padding:0 6px;vertical-align:1px}
+.tab .c:empty{display:none}
+.list{display:none}.list.on{display:block}
+.row{display:flex;gap:8px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid #1c1c1c}
+.row .dt{flex:0 0 38px;color:#9ca3af;font-variant-numeric:tabular-nums}
+.row .sh{flex:0 0 68px;font-weight:700;white-space:nowrap}
+.row .tx{flex:1;min-width:0}
+.row .sub{display:block;font-size:12px;color:#9ca3af;margin-top:1px}
+.row .mk{flex:0 0 22px;text-align:center}
+.sep{font-size:12px;font-weight:700;color:#4ade80;margin:10px 2px 0}
+.msg{color:#888;padding:14px 2px}
+.legend{font-size:11px;color:#777;margin-top:16px;text-align:center}
 </style>
 </head>
 <body>
-<header>
-  <div id="updated"><span class="label">最終更新</span><span id="updated-time">読み込み中…</span></div>
-  <button id="reload" type="button">再読み込み</button>
-</header>
+<div class="top">
+  <div class="bar"><span class="t" id="time">読み込み中…</span><button id="reload" type="button">再読み込み</button></div>
+  <div class="grid" id="shops"></div>
+</div>
 <main>
-  <section>
-    <h2>新台一覧<span class="count" id="count-shintai"></span></h2>
-    <div id="box-shintai"><div class="msg">読み込み中…</div></div>
-  </section>
-  <section>
-    <h2>島図の最終更新<span class="count" id="count-shimazu"></span></h2>
-    <div id="box-shimazu"><div class="msg">読み込み中…</div></div>
-  </section>
-  <section>
-    <h2>やること（未）<span class="count" id="count-yaru"></span></h2>
-    <div id="box-yaru"><div class="msg">読み込み中…</div></div>
-  </section>
-  <details id="detail">
-    <summary>詳細</summary>
-    <section>
-      <h3>島図状態</h3>
-      <div id="box-joutai"><div class="msg">読み込み中…</div></div>
-    </section>
-    <section>
-      <h3>入替台帳</h3>
-      <div id="box-daichou"><div class="msg">読み込み中…</div></div>
-    </section>
-    <section>
-      <h3>入替告知</h3>
-      <div id="box-kokuchi"><div class="msg">読み込み中…</div></div>
-    </section>
-    <section>
-      <h3>取得ログ</h3>
-      <div id="box-log"><div class="msg">読み込み中…</div></div>
-    </section>
-  </details>
+  <div id="soon"></div>
+  <div class="tabs">
+    <button class="tab on" data-t="shintai" type="button">新台</button>
+    <button class="tab" data-t="shimazu" type="button">島図の反映</button>
+    <button class="tab" data-t="yaru" type="button">やること<span class="c" id="c-yaru"></span></button>
+  </div>
+  <div class="list on" id="l-shintai"></div>
+  <div class="list" id="l-shimazu"></div>
+  <div class="list" id="l-yaru"></div>
+  <div class="legend">✅反映済み　🟡ほぼ反映（一部推定）　❌未反映　？未確認</div>
 </main>
 <script>
 "use strict";
-var FILES = {
-  shintai: "shintai", shimazu: "shimazu", yaru: "yaru",
-  joutai: "joutai", daichou: "daichou", kokuchi: "kokuchi", log: "log"
-};
-var ERROR_TEXT = "読み込めませんでした（未作成か通信エラー）";
-var COL_WIDTH = {
-  "日付": "54px", "店": "66px", "島図": "46px", "最終更新": "66px",
-  "期限": "82px", "状態": "52px", "台数": "52px"
-};
+function parseCSV(t){if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);var R=[],r=[],c="",q=false;for(var i=0;i<t.length;i++){var ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){r.push(c);c=""}else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&t[i+1]=="\n")i++;r.push(c);c="";R.push(r);r=[]}else c+=ch}if(c!==""||r.length){r.push(c);R.push(r)}return R.filter(function(x){return x.some(function(v){return v.trim()!==""})})}
+function load(n){return fetch("kanri/"+n+".csv?_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var R=parseCSV(t),h=R[0].map(function(s){return s.trim()});return R.slice(1).map(function(r){var o={};h.forEach(function(k,i){o[k]=(r[i]||"").trim()});return o})})}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+function today(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function md(s){var m=(s||"").match(/^(\d+)\/(\d+)$/);if(!m)return NaN;var mo=+m[1],now=new Date(),y=now.getFullYear(),cm=now.getMonth()+1;if(mo<cm-6)y++;else if(mo>cm+6)y--;return new Date(y,mo-1,+m[2]).getTime()}
+function rel(s){var d=Math.round((md(s)-today())/864e5);return d===0?"今日":d===1?"明日":d===2?"あさって":null}
+function isShinsou(r){return r["店"]!=="全国"&&!/^減台/.test(r["新台・台数"]||"")}
 
-function parseCSV(text) {
-  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
-  var rows = [], row = [], cell = "", inQuotes = false, i, c;
-  for (i = 0; i < text.length; i++) {
-    c = text[i];
-    if (inQuotes) {
-      if (c === '"') {
-        if (text[i + 1] === '"') { cell += '"'; i++; }
-        else inQuotes = false;
-      } else cell += c;
-    } else if (c === '"') {
-      inQuotes = true;
-    } else if (c === ",") {
-      row.push(cell); cell = "";
-    } else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell); cell = "";
-      rows.push(row); row = [];
-    } else cell += c;
-  }
-  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter(function (r) {
-    return r.some(function (v) { return v.trim() !== ""; });
-  });
+function render(sh,ni,ya){
+ var soonShops={};
+ var soon=ni.filter(function(r){return isShinsou(r)&&rel(r["日付"])}).sort(function(a,b){return md(a["日付"])-md(b["日付"])});
+ soon.forEach(function(r){if(!soonShops[r["店"]])soonShops[r["店"]]=rel(r["日付"])});
+ var sb=document.getElementById("soon");sb.textContent="";
+ if(soon.length){var box=el("div","soon");box.appendChild(el("div","h","近い新装"));
+  soon.forEach(function(r){var d=el("div","r");d.appendChild(el("b",null,rel(r["日付"])+" "+r["店"]));d.appendChild(document.createTextNode(r["新台・台数"]+(r["島図"]&&r["島図"]!=="ー"?" "+r["島図"]:"")));if(r["開店・抽選"])d.appendChild(el("span","sub",r["開店・抽選"]));box.appendChild(d)});
+  sb.appendChild(box)}
+ var g=document.getElementById("shops");g.textContent="";
+ sh.forEach(function(r){var a=el("a","shop"+(r["状態"]==="❌"?" ng":""));a.href=r["リンク"]||"#";a.target="_blank";a.rel="noopener";
+  a.appendChild(el("div","n",r["店"]));a.appendChild(el("div","s",(r["状態"]||"")+" "+(r["最終更新"]||"")));
+  if(r["メモ"])a.appendChild(el("span","note",r["メモ"]));
+  if(soonShops[r["店"]])a.appendChild(el("span","tag",soonShops[r["店"]]+"新装"));
+  g.appendChild(a)});
+ var L=document.getElementById("l-shintai");L.textContent="";var t=today();
+ var fut=ni.filter(function(r){return md(r["日付"])>=t&&!(isShinsou(r)&&rel(r["日付"]))}).sort(function(a,b){return md(a["日付"])-md(b["日付"])||(a["店"]==="全国")-(b["店"]==="全国")});
+ var past=ni.filter(function(r){return md(r["日付"])<t}).sort(function(a,b){return md(b["日付"])-md(a["日付"])});
+ function put(r){var row=el("div","row");row.appendChild(el("div","dt",r["日付"]));row.appendChild(el("div","sh",r["店"]));var tx=el("div","tx",r["新台・台数"]);if(r["開店・抽選"])tx.appendChild(el("span","sub",r["開店・抽選"]));row.appendChild(tx);row.appendChild(el("div","mk",r["島図"]==="ー"?"":r["島図"]));L.appendChild(row)}
+ if(fut.length){L.appendChild(el("div","sep",soon.length?"その先":"これから"));fut.forEach(put)}
+ if(past.length){L.appendChild(el("div","sep","最近の入替"));past.forEach(put)}
+ if(!ni.length)L.appendChild(el("div","msg","なし"));
+ var S=document.getElementById("l-shimazu");S.textContent="";
+ sh.forEach(function(r){var row=el("div","row");row.appendChild(el("div","sh",r["店"]));var tx=el("div","tx",r["どこまで反映"]);tx.appendChild(el("span","sub","最終更新 "+(r["最終更新"]||"")));row.appendChild(tx);row.appendChild(el("div","mk",r["状態"]||""));S.appendChild(row)});
+ var Y=document.getElementById("l-yaru");Y.textContent="";var open=ya.filter(function(r){return r["状態"]==="未"});
+ document.getElementById("c-yaru").textContent=open.length||"";
+ if(!open.length)Y.appendChild(el("div","msg","なし"));
+ open.forEach(function(r){var row=el("div","row");row.appendChild(el("div","sh",r["店"]));var tx=el("div","tx",r["作業"]);if(r["理由"])tx.appendChild(el("span","sub",r["理由"]));row.appendChild(tx);Y.appendChild(row)});
 }
-
-function fetchCSV(id) {
-  var url = "kanri/" + id + ".csv?_=" + Date.now();
-  return fetch(url, { cache: "no-store" }).then(function (res) {
-    if (!res.ok) throw new Error("http " + res.status);
-    return res.text();
-  }).then(function (text) {
-    if (!text || text.trim().charAt(0) === "<") throw new Error("not csv");
-    var rows = parseCSV(text);
-    if (!rows.length) throw new Error("empty");
-    return rows;
-  });
-}
-
-function el(tag, cls, text) {
-  var n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text != null) n.textContent = text;
-  return n;
-}
-
-function fillCell(td, value) {
-  var v = (value == null ? "" : String(value)).trim();
-  if (v === "") { td.className = "empty"; td.textContent = "—"; return; }
-  if (/^https?:\/\/\S+$/.test(v)) {
-    var a = el("a", null, "リンク");
-    a.href = v; a.target = "_blank"; a.rel = "noopener";
-    td.appendChild(a);
-    return;
-  }
-  if (v === "成功") td.appendChild(el("span", "ok", v));
-  else if (v === "失敗") td.appendChild(el("span", "ng", v));
-  else td.textContent = v;
-}
-
-function showMsg(box, text, isError) {
-  box.textContent = "";
-  box.appendChild(el("div", "msg" + (isError ? " error" : ""), text));
-}
-
-function setCount(id, n) {
-  document.getElementById(id).textContent = n == null ? "" : n + "件";
-}
-
-/* 普通の表（列が少ないもの） */
-function renderTable(box, header, dataRows) {
-  box.textContent = "";
-  var table = el("table");
-  var colgroup = el("colgroup");
-  header.forEach(function (h) {
-    var col = el("col");
-    if (COL_WIDTH[h.trim()]) col.style.width = COL_WIDTH[h.trim()];
-    colgroup.appendChild(col);
-  });
-  table.appendChild(colgroup);
-  var thead = el("thead"), htr = el("tr");
-  header.forEach(function (h) { htr.appendChild(el("th", null, h)); });
-  thead.appendChild(htr);
-  table.appendChild(thead);
-  var tbody = el("tbody");
-  dataRows.forEach(function (r) {
-    var tr = el("tr");
-    header.forEach(function (_, i) {
-      var td = el("td");
-      fillCell(td, r[i]);
-      tr.appendChild(td);
-    });
-    tbody.appendChild(tr);
-  });
-  table.appendChild(tbody);
-  box.appendChild(table);
-}
-
-/* 列が多い詳細用：1行を「見出し＋項目：値」に積む */
-function renderStacked(box, header, dataRows, cap) {
-  box.textContent = "";
-  var total = dataRows.length;
-  var rows = cap && total > cap ? dataRows.slice(0, cap) : dataRows;
-  var titleIdx = [];
-  ["店", "機種", "対象", "結果"].forEach(function (name) {
-    var i = header.indexOf(name);
-    if (i >= 0 && titleIdx.length < 2) titleIdx.push(i);
-  });
-  if (!titleIdx.length) titleIdx = [0];
-  rows.forEach(function (r) {
-    var entry = el("div", "entry");
-    var title = titleIdx.map(function (i) { return (r[i] || "").trim(); })
-                        .filter(Boolean).join("　");
-    entry.appendChild(el("div", "head", title || "（無題）"));
-    var dl = el("dl");
-    header.forEach(function (h, i) {
-      if (titleIdx.indexOf(i) >= 0) return;
-      var v = (r[i] || "").trim();
-      if (v === "") return;
-      var row = el("div", "row");
-      row.appendChild(el("dt", null, h));
-      var dd = el("dd");
-      fillCell(dd, v);
-      row.appendChild(dd);
-      dl.appendChild(row);
-    });
-    entry.appendChild(dl);
-    box.appendChild(entry);
-  });
-  if (cap && total > cap) {
-    box.appendChild(el("p", "note", "直近" + cap + "件を表示（全" + total + "件）"));
-  }
-}
-
-function loadSimple(key, countId) {
-  var box = document.getElementById("box-" + key);
-  return fetchCSV(FILES[key]).then(function (rows) {
-    var data = rows.slice(1);
-    setCount(countId, data.length);
-    if (!data.length) { showMsg(box, "データなし"); return; }
-    renderTable(box, rows[0], data);
-  }).catch(function () {
-    setCount(countId, null);
-    showMsg(box, ERROR_TEXT, true);
-  });
-}
-
-function loadYaru() {
-  var box = document.getElementById("box-yaru");
-  return fetchCSV(FILES.yaru).then(function (rows) {
-    var header = rows[0].map(function (h) { return h.trim(); });
-    var stateIdx = header.indexOf("状態");
-    var data = rows.slice(1).filter(function (r) {
-      return stateIdx < 0 || (r[stateIdx] || "").trim() === "未";
-    });
-    setCount("count-yaru", data.length);
-    if (!data.length) { showMsg(box, "「未」のやることはありません"); return; }
-    var iShop = header.indexOf("店"), iWork = header.indexOf("作業"),
-        iWhy = header.indexOf("理由"), iDue = header.indexOf("期限");
-    if (iShop < 0 || iWork < 0) { renderTable(box, rows[0], data); return; }
-    box.textContent = "";
-    var table = el("table");
-    var colgroup = el("colgroup");
-    ["76px", "", "82px"].forEach(function (w) {
-      var col = el("col"); if (w) col.style.width = w; colgroup.appendChild(col);
-    });
-    table.appendChild(colgroup);
-    var thead = el("thead"), htr = el("tr");
-    ["店", "作業", "期限"].forEach(function (h) { htr.appendChild(el("th", null, h)); });
-    thead.appendChild(htr); table.appendChild(thead);
-    var tbody = el("tbody");
-    data.forEach(function (r) {
-      var tr = el("tr");
-      var tdShop = el("td"); fillCell(tdShop, r[iShop]); tr.appendChild(tdShop);
-      var tdWork = el("td");
-      tdWork.appendChild(document.createTextNode((r[iWork] || "").trim()));
-      if (iWhy >= 0 && (r[iWhy] || "").trim()) {
-        tdWork.appendChild(el("span", "sub", (r[iWhy] || "").trim()));
-      }
-      tr.appendChild(tdWork);
-      var tdDue = el("td"); fillCell(tdDue, iDue >= 0 ? r[iDue] : ""); tr.appendChild(tdDue);
-      tbody.appendChild(tr);
-    });
-    table.appendChild(tbody);
-    box.appendChild(table);
-  }).catch(function () {
-    setCount("count-yaru", null);
-    showMsg(box, ERROR_TEXT, true);
-  });
-}
-
-function loadDetailOne(key, reverse) {
-  var box = document.getElementById("box-" + key);
-  showMsg(box, "読み込み中…");
-  return fetchCSV(FILES[key]).then(function (rows) {
-    var data = rows.slice(1);
-    if (!data.length) { showMsg(box, "データなし"); return; }
-    if (reverse) data = data.slice().reverse();
-    renderStacked(box, rows[0].map(function (h) { return h.trim(); }), data, 100);
-  }).catch(function () {
-    showMsg(box, ERROR_TEXT, true);
-  });
-}
-
-var detailLoaded = false;
-function loadDetail() {
-  detailLoaded = true;
-  return Promise.all([
-    loadDetailOne("joutai", false),
-    loadDetailOne("daichou", true),
-    loadDetailOne("kokuchi", true),
-    loadDetailOne("log", true)
-  ]);
-}
-
-function stampTime() {
-  var d = new Date();
-  function p(n) { return (n < 10 ? "0" : "") + n; }
-  document.getElementById("updated-time").textContent =
-    (d.getMonth() + 1) + "/" + d.getDate() + " " +
-    p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) + " 読み込み";
-}
-
-var loading = false;
-function loadMain() {
-  if (loading) return;
-  loading = true;
-  var btn = document.getElementById("reload");
-  btn.disabled = true;
-  btn.textContent = "読み込み中…";
-  var jobs = [
-    loadSimple("shintai", "count-shintai"),
-    loadSimple("shimazu", "count-shimazu"),
-    loadYaru()
-  ];
-  if (detailLoaded) jobs.push(loadDetail());
-  Promise.all(jobs).then(function () {
-    stampTime();
-    loading = false;
-    btn.disabled = false;
-    btn.textContent = "再読み込み";
-  });
-}
-
-document.getElementById("reload").addEventListener("click", loadMain);
-document.getElementById("detail").addEventListener("toggle", function (e) {
-  if (e.target.open && !detailLoaded) loadDetail();
-});
-loadMain();
+function all(){var b=document.getElementById("reload");b.disabled=true;
+ Promise.all([load("shimazu"),load("shintai"),load("yaru")]).then(function(v){render(v[0],v[1],v[2]);var d=new Date();document.getElementById("time").textContent=(d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+" 読み込み"}).catch(function(){document.getElementById("time").textContent="読み込めませんでした"}).then(function(){b.disabled=false})}
+document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===t)});document.querySelectorAll(".list").forEach(function(l){l.classList.toggle("on",l.id==="l-"+t.dataset.t)})})});
+document.getElementById("reload").addEventListener("click",all);
+all();
 </script>
 </body>
 </html>
