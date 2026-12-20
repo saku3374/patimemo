@@ -54,7 +54,23 @@ ul.rows{list-style:none;margin:0;padding:0}
 .row-sep{margin-left:64px;border-bottom:1px solid var(--border)}
 .minus-btn{width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .minus-dot{width:28px;height:28px;border-radius:999px;background:var(--minus);color:#fff;display:flex;align-items:center;justify-content:center}
-.confirm-del{flex-shrink:0;background:var(--minus);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:500}
+.row.editing{gap:8px}
+.sel-btn{width:36px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.sel-dot{width:26px;height:26px;border-radius:999px;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center}
+.sel-dot.on{background:var(--accent);border-color:var(--accent);color:#000}
+.more-btn{width:36px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.row.editing .grip{padding:12px 0}
+.edit-actions{display:flex;background:var(--surface);border-radius:999px;padding:4px 8px;margin-left:auto}
+.edit-actions button{min-height:48px;padding:0 20px;font-size:18px;font-weight:500}
+.edit-actions button.red{color:var(--minus)}
+.edit-actions button:disabled{color:var(--dim);cursor:default}
+.menu-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35)}
+.menu{position:fixed;right:16px;width:250px;z-index:61;background:#2c2c2e;border-radius:20px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.6);animation:sheet-up .15s ease-out}
+.menu-item{display:flex;width:100%;align-items:center;gap:14px;min-height:52px;padding:0 18px;font-size:17px;text-align:left}
+.menu-item .grow{flex:1}
+.menu-item.red{color:var(--minus)}
+.menu-item.sub{padding-left:54px;font-size:16px}
+.menu-sep{border-top:1px solid var(--border);margin:0 14px}
 .grip{flex-shrink:0;color:var(--dim);padding:12px 4px;touch-action:none;cursor:grab}
 .chev{flex-shrink:0;color:var(--dim)}
 .bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -252,7 +268,14 @@ var I = {
   down: icon('<path d="M12 4v15M6 14l6 6 6-6"/>',26,2.2),
   delKey: icon('<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>',30),
   enterKey: icon('<path d="M20 6v6a2 2 0 0 1-2 2H6M10 10l-4 4 4 4"/>',30),
-  file: icon('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',30)
+  file: icon('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',30),
+  more: icon('<circle cx="12" cy="12" r="10"/><circle cx="7.6" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="16.4" cy="12" r="1" fill="currentColor"/>',30,1.8),
+  pencil: icon('<path d="M4 20l4-1L19 8l-3-3L5 16z"/>',22),
+  folderSm: icon('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',22),
+  copySm: icon('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',22),
+  trashSm: icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',22),
+  chevD: icon('<path d="M5 9l7 7 7-7"/>',18,2.2),
+  checkTiny: icon('<path d="M4 12.5l5 5L20 6.5"/>',16,3)
 };
 function fileGearIcon(){
   return '<span style="position:relative;display:inline-flex">'+I.file+
@@ -262,7 +285,7 @@ function fileGearIcon(){
 var view = { type:"list", folderId:null };       // list | memo
 var modal = null;                                 // settings/newFolder/renameFolder/newMemo/memoSettings/deleteMemo
 var listEditing = false;
-var confirmKey = null;                            // 一覧の削除確認中
+var picked = {};                                  // 一覧の編集で選んだメモ {id:true}
 var memoEditing = false;
 var sel = null;                                   // {itemId, field}
 var draftName = "", draftAmount = "";
@@ -319,6 +342,25 @@ function renderMissing(){
     '<button type="button" class="pill" data-act="go-list" style="margin:16px auto 0">一覧に戻る</button></div>';
 }
 
+/* ---------- 一覧の選択・複製 ---------- */
+function pickedIds(){
+  return state.memos.filter(function(m){ return picked[m.id] && m.folderId===view.folderId; })
+    .map(function(m){ return m.id; });
+}
+function duplicateMemo(id, withAmounts){
+  var idx = state.memos.findIndex(function(m){ return m.id===id; });
+  if(idx<0) return;
+  var src = state.memos[idx];
+  state.memos.forEach(function(m){ if(m.position>src.position) m.position++; });
+  var copy = { id:newId(), title:src.title, unit:src.unit, folderId:src.folderId,
+    createdAt:src.createdAt, updatedAt:src.updatedAt, position:src.position+1,
+    items: src.items.map(function(i){
+      return { id:newId(), name:i.name, amount: withAmounts ? i.amount : null, included:i.included };
+    }) };
+  state.memos.splice(idx+1, 0, copy);
+  save();
+}
+
 /* ---------- 一覧画面 ---------- */
 function renderList(){
   var folderId = view.folderId;
@@ -344,34 +386,45 @@ function renderList(){
 
   folders.forEach(function(f,i){
     var count = state.memos.filter(function(m){return m.folderId===f.id;}).length;
-    var key = "folder-"+f.id;
-    h += '<li><div class="row">';
-    if(listEditing) h += '<button type="button" class="minus-btn" aria-label="'+esc(f.name)+'を削除" data-act="confirm" data-key="'+key+'"><span class="minus-dot">'+I.minus+'</span></button>';
+    h += '<li><div class="row'+(listEditing?' editing':'')+'">';
+    if(listEditing) h += '<span class="sel-btn"></span>';
     h += '<button type="button" class="row-main" aria-label="フォルダ '+esc(f.name)+'" data-act="open-folder" data-id="'+f.id+'">'+
       '<span class="row-icon">'+I.folder+'</span>'+
       '<span class="row-text"><span class="row-name truncate">'+esc(f.name)+'</span>'+
       '<span class="row-sub">'+count+'件</span></span></button>';
-    if(confirmKey===key) h += '<button type="button" class="confirm-del" data-act="delete-folder" data-id="'+f.id+'">削除</button>';
-    else if(listEditing) h += '<span class="grip" role="button" tabindex="0" aria-label="'+esc(f.name)+'を並び替え" data-drag="folder" data-index="'+i+'">'+I.grip+'</span>';
+    if(listEditing){
+      h += '<span class="grip" role="button" tabindex="0" aria-label="'+esc(f.name)+'を並び替え" data-drag="folder" data-index="'+i+'">'+I.grip+'</span>';
+      h += '<button type="button" class="more-btn" aria-label="'+esc(f.name)+'のメニュー" data-act="row-menu" data-kind="folder" data-id="'+f.id+'">'+I.more+'</button>';
+    }
     else h += '<span class="chev">'+I.chevR+'</span>';
     h += '</div><div class="row-sep"></div></li>';
   });
 
   memos.forEach(function(m,i){
-    var key = "memo-"+m.id;
-    h += '<li><div class="row">';
-    if(listEditing) h += '<button type="button" class="minus-btn" aria-label="'+esc(m.title)+'を削除" data-act="confirm" data-key="'+key+'"><span class="minus-dot">'+I.minus+'</span></button>';
+    var on = !!picked[m.id];
+    h += '<li><div class="row'+(listEditing?' editing':'')+'">';
+    if(listEditing) h += '<button type="button" class="sel-btn" aria-label="'+esc(m.title)+'を選択" aria-pressed="'+on+'" data-act="pick" data-id="'+m.id+'"><span class="sel-dot'+(on?' on':'')+'">'+(on?I.checkTiny:'')+'</span></button>';
     h += '<button type="button" class="row-main" aria-label="メモ '+esc(m.title)+'" data-act="open-memo" data-id="'+m.id+'">'+
       '<span class="row-icon">'+I.note+'</span>'+
       '<span class="row-text"><span class="row-name truncate">'+esc(m.title)+'</span>'+
       '<span class="row-sub">'+dateLabel(m.updatedAt)+'</span></span>'+
       '<span class="row-total num">'+formatTotal(memoTotal(m))+(m.unit?'<span class="unit">'+esc(m.unit)+'</span>':'')+'</span></button>';
-    if(confirmKey===key) h += '<button type="button" class="confirm-del" data-act="delete-memo-list" data-id="'+m.id+'">削除</button>';
-    else if(listEditing) h += '<span class="grip" role="button" tabindex="0" aria-label="'+esc(m.title)+'を並び替え" data-drag="memo" data-index="'+i+'">'+I.grip+'</span>';
+    if(listEditing){
+      h += '<span class="grip" role="button" tabindex="0" aria-label="'+esc(m.title)+'を並び替え" data-drag="memo" data-index="'+i+'">'+I.grip+'</span>';
+      h += '<button type="button" class="more-btn" aria-label="'+esc(m.title)+'のメニュー" data-act="row-menu" data-kind="memo" data-id="'+m.id+'">'+I.more+'</button>';
+    }
     h += '</div><div class="row-sep"></div></li>';
   });
 
   h += '</ul></main>';
+  if(listEditing){
+    var n = pickedIds().length;
+    h += '<footer class="bottom-bar"><div class="bottom-inner"><div class="edit-actions">'+
+      '<button type="button" data-act="move-picked"'+(n?'':' disabled')+'>移動</button>'+
+      '<button type="button" class="red" data-act="delete-picked"'+(n?'':' disabled')+'>削除</button>'+
+      '</div></div></footer></div>';
+    return h;
+  }
   h += '<footer class="bottom-bar"><div class="bottom-inner">'+
     '<button type="button" class="circle big" aria-label="設定" data-act="open-settings">'+I.gear+'</button>'+
     '<div class="bottom-group">'+
@@ -539,6 +592,58 @@ function renderModal(){
       body2 += '</div>';
     }
     return sheetHtml(memo?"メモ設定":"新規メモを作成", memo?"メモ設定を保存":"メモを作成", body2);
+  }
+  if(modal.type==="rowMenu"){
+    var isMemo = modal.kind==="memo";
+    var mh = '<button type="button" class="menu-item" data-act="menu-edit">'+I.pencil+'<span class="grow">編集</span></button>';
+    if(isMemo){
+      mh += '<button type="button" class="menu-item" data-act="menu-move">'+I.folderSm+'<span class="grow">移動</span></button>';
+      mh += '<button type="button" class="menu-item" data-act="menu-dup" aria-expanded="'+!!modal.dupOpen+'">'+I.copySm+'<span class="grow">複製</span>'+(modal.dupOpen?I.chevD:I.chevR)+'</button>';
+      if(modal.dupOpen){
+        mh += '<button type="button" class="menu-item sub" data-act="dup-all">メモ全体を複製</button>';
+        mh += '<button type="button" class="menu-item sub" data-act="dup-items">項目のみを複製</button>';
+      }
+    }
+    mh += '<div class="menu-sep"></div>';
+    mh += '<button type="button" class="menu-item red" data-act="menu-delete">'+I.trashSm+'<span class="grow">削除</span></button>';
+    var count = isMemo ? (modal.dupOpen?6:4) : 2;
+    var menuH = count*52+1;
+    var top = modal.top;
+    if(top+menuH > window.innerHeight-16) top = modal.btnTop-menuH-4;
+    top = Math.max(16, Math.min(top, window.innerHeight-menuH-16));
+    return '<button type="button" class="menu-bg" aria-label="閉じる" data-act="close-modal"></button>'+
+      '<div class="menu" role="menu" style="top:'+top+'px">'+mh+'</div>';
+  }
+  if(modal.type==="moveTo"){
+    var mopts = [{id:null,name:"なし"}].concat(state.folders.slice().sort(function(a,b){return a.position-b.position||a.id-b.id;}));
+    var mb = '<p class="sheet-label">移動先のフォルダ</p><div class="option-list">';
+    mopts.forEach(function(f){
+      mb += '<button type="button" class="option" data-act="move-to" data-id="'+(f.id===null?"":f.id)+'"><span>'+esc(f.name)+'</span></button>';
+    });
+    mb += '</div>';
+    return sheetHtml(modal.ids.length>1 ? modal.ids.length+"件のメモを移動" : "メモを移動", null, mb);
+  }
+  if(modal.type==="deleteMemos" || modal.type==="deleteFolder"){
+    var msg, btn;
+    if(modal.type==="deleteFolder"){
+      var df = state.folders.find(function(x){return x.id===modal.id;});
+      msg = 'フォルダ「'+esc(df?df.name:"")+'」を削除しますか？<br>中のメモは残ります';
+      btn = 'フォルダを削除';
+    } else if(modal.ids.length===1){
+      var dm1 = state.memos.find(function(x){return x.id===modal.ids[0];});
+      msg = '「'+esc(dm1?dm1.title:"")+'」を削除しますか？';
+      btn = 'メモを削除';
+    } else {
+      msg = modal.ids.length+'件のメモを削除しますか？';
+      btn = modal.ids.length+'件のメモを削除';
+    }
+    return '<div class="sheet-bg" role="dialog" aria-label="削除の確認">'+
+      '<button type="button" class="spacer" aria-label="閉じる" data-act="close-modal"></button>'+
+      '<div class="delete-sheet"><div class="delete-box">'+
+      '<p>'+msg+'</p>'+
+      '<button type="button" class="del" data-act="confirm-delete-list">'+btn+'</button></div>'+
+      '<button type="button" class="delete-cancel" data-act="close-modal">キャンセル</button>'+
+      '</div></div>';
   }
   if(modal.type==="deleteMemo"){
     var dm = state.memos.find(function(m){return m.id===modal.memoId;});
@@ -773,14 +878,49 @@ function onAction(act, el){
   var id = el.getAttribute("data-id") ? Number(el.getAttribute("data-id")) : null;
   switch(act){
     case "go-list": view={type:"list",folderId:null}; render(); break;
-    case "back-list": listEditing=false; confirmKey=null; view={type:"list",folderId:null}; render(); break;
-    case "list-edit": listEditing=true; render(); break;
-    case "list-edit-done": listEditing=false; confirmKey=null; render(); break;
-    case "confirm": {
-      var key = el.getAttribute("data-key");
-      confirmKey = confirmKey===key ? null : key;
+    case "back-list": listEditing=false; picked={}; view={type:"list",folderId:null}; render(); break;
+    case "list-edit": listEditing=true; picked={}; render(); break;
+    case "list-edit-done": listEditing=false; picked={}; render(); break;
+    case "pick": if(picked[id]) delete picked[id]; else picked[id]=true; render(); break;
+    case "row-menu": {
+      var r = el.getBoundingClientRect();
+      modal={type:"rowMenu", kind:el.getAttribute("data-kind"), id:id, top:r.bottom+4, btnTop:r.top, dupOpen:false};
       render(); break;
     }
+    case "menu-dup": modal.dupOpen=!modal.dupOpen; render(); break;
+    case "dup-all": duplicateMemo(modal.id, true); modal=null; render(); break;
+    case "dup-items": duplicateMemo(modal.id, false); modal=null; render(); break;
+    case "menu-edit":
+      if(modal.kind==="folder"){
+        var ef = state.folders.find(function(x){return x.id===modal.id;});
+        modal = ef ? {type:"renameFolder",folder:ef} : null;
+      } else {
+        var em = state.memos.find(function(x){return x.id===modal.id;});
+        if(em){ modalFolderChoice=em.folderId; modal={type:"memoSettings",memoId:em.id}; } else modal=null;
+      }
+      render(); break;
+    case "menu-move": modal={type:"moveTo",ids:[modal.id]}; render(); break;
+    case "menu-delete":
+      modal = modal.kind==="folder" ? {type:"deleteFolder",id:modal.id} : {type:"deleteMemos",ids:[modal.id]};
+      render(); break;
+    case "move-picked": { var mp=pickedIds(); if(mp.length){ modal={type:"moveTo",ids:mp}; render(); } break; }
+    case "delete-picked": { var dp=pickedIds(); if(dp.length){ modal={type:"deleteMemos",ids:dp}; render(); } break; }
+    case "move-to": {
+      var mv = el.getAttribute("data-id");
+      var dest = mv==="" ? null : Number(mv);
+      state.memos.forEach(function(m){ if(modal.ids.indexOf(m.id)>=0) m.folderId=dest; });
+      picked={}; save(); modal=null; render(); break;
+    }
+    case "confirm-delete-list":
+      if(modal.type==="deleteFolder"){
+        var fdel = modal.id;
+        state.folders = state.folders.filter(function(x){return x.id!==fdel;});
+        state.memos.forEach(function(m){ if(m.folderId===fdel) m.folderId=null; });
+      } else {
+        var ids = modal.ids;
+        state.memos = state.memos.filter(function(x){return ids.indexOf(x.id)<0;});
+      }
+      picked={}; save(); modal=null; render(); break;
     case "open-folder":
       if(listEditing){
         var f = state.folders.find(function(x){return x.id===id;});
@@ -788,19 +928,13 @@ function onAction(act, el){
       } else { view={type:"list",folderId:id}; render(); }
       break;
     case "open-memo":
-      if(!listEditing){
+      if(listEditing){ if(picked[id]) delete picked[id]; else picked[id]=true; render(); }
+      else {
         view={type:"memo",id:id,folderId:view.folderId};
         memoEditing=false; sel=null; swipe=null;
         render();
       }
       break;
-    case "delete-folder":
-      state.folders = state.folders.filter(function(x){return x.id!==id;});
-      state.memos.forEach(function(m){ if(m.folderId===id) m.folderId=null; });
-      confirmKey=null; save(); render(); break;
-    case "delete-memo-list":
-      state.memos = state.memos.filter(function(x){return x.id!==id;});
-      confirmKey=null; save(); render(); break;
     case "open-settings": settingsOpen=false; modal={type:"settings"}; render(); break;
     case "toggle-sort": settingsOpen=!settingsOpen; render(); break;
     case "set-sort": state.sortOrder=el.getAttribute("data-order"); settingsOpen=false; save(); render(); break;
