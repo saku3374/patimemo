@@ -1,0 +1,9 @@
+店,状態,島図ファイル,リンク,最終更新,台数一致,台番配置,対応済みの入替日,未反映の内容,必要な資料,担当,確認日時
+スーパーハリウッド高殿,未確認,高殿差枚島図.xlsx,https://drive.google.com/file/d/1RnQolcIVAGDZ1foNfV23XK3heRESot-0/view,2026-12-19 09:56,未確認,確定（12/10入替資料）,2026-12-10,12/21の入替告知なし,,Claude,2026-12-21 00:10
+グランキコーナ大阪本店,🟡,グランキコーナ島図.xlsx,https://drive.google.com/file/d/1CSObd6jwthiMa3tdkMQXVqsZqcC8Biwi/view,2026-12-20 17:17,未確認,推定あり（12/18入替の一部が「並びは想定」）,2026-12-18,12/19の差枚が未取り込み,,Claude,2026-12-21 00:10
+グランシャトー,✅,グランシャトー島図（出力フォルダ）,https://drive.google.com/drive/folders/1j8Z2-yk2NjQ6HBEgbu8E7aWVIplOl_cg,2026-12-20 17:16,○（みんレポ全台）,確定（みんレポ全台）,自動,12/20分は今夜3:13の自動更新で追加,,Claude（自動）,2026-12-21 00:10
+HYPER M's（西中島）,🟡,西中島_46スロ島図.xlsx,https://drive.google.com/file/d/1p2URuXk01HX9eiSMTM3_HJLOz3QrKzDw/view,2026-12-15 09:57,未確認,推定（台番つきの公開資料なし）,2026-12-14,12/21の機種は12/14入替で入っている（さく談）,,Claude,2026-12-21 00:10
+上新庄一番,✅,上新庄一番_島図（スプシ）,https://docs.google.com/spreadsheets/d/10n0Yez9dNIV9moV6qNXH9Tnv3ac5uM9Tm4YubkbCQBw,2026-12-19 10:00,○（12/18時点）,確定（みんレポ）,2026-12-18,入替なし（さく談）,,Claude,2026-12-21 00:10
+スロラボ淡路西,未確認,スロラボ淡路西_島図.xlsx,https://drive.google.com/file/d/1SiUZRMbbZMvGSPfBvA_Ik9Ca3ieMJlhr/view,2026-12-09 21:08,未確認,推定（フロアマップ）,2026-12-07,入替なし（さく談）。12/9以降の台数一致は未確認,,Claude,2026-12-21 00:10
+京橋会館GENESIS,🟡,京橋会館_島図.xlsx,https://drive.google.com/file/d/1cIC3h_yRb5KGX9JLOB6eiKCp8LQ4Q96W/view,2026-12-20 23:52,○（46枚319台）,ほぼ確定（319の1台だけ未確定：ブルリフ帝か北斗）,2026-12-21,319の機種,319の機種（さくが店で確認）,さく,2026-12-21 00:10
+レクサス淡路,❌,レクサス_島図色分け_のコピー.xlsx,https://drive.google.com/file/d/1vAH7FyF88s8rplIj-twCtCCl71-X-TBe/view,2026-12-21 00:09,○（12/20時点・46枚148台）,確定（12/7入替まで）,2026-12-07,12/21入替（バジリスクIV・戦国乙女5ゴエモンほか）が未反映,12/21新装後の店データページ,さく,2026-12-21 00:10

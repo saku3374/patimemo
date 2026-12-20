@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="パチ管理">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADbklEQVR42u3bPW4TURiF4bFxA9QBUqShoAApy0CCNEikQQQkKlgDC2ANgIQoCKKhSMHPClgCKWgpgAUkdL50KI7HSI7m+2bm8rxykTSxfefo/MSeydUvDxugjVkpxSmglakjAHFg/VhppAo4B4gDHcaKXIHOAbEC4oBYAefAIJ2jsA5wDugc4BwgDhAHBto5lA5wDhAHTFlwDhAHBhkrcgWrxGHJQqyAOGDKgnPAWgHngM6BemIliaPnXx13V1x8cqMScZBF0JFGS2RKGWOXSKQ4Sol7UEaGPsIuX6BzHL04dPEy9BF2zrOgsXLc9orf7b8JPab775/+/fnt7rPki5T27Pf2Hizr48Lj6xGx0oQ80pXx/9B+kgEXMSRWjl8eUkayPpbPfARrhTLGe6o+W6mJ0rU4aIM2eowVjBTigFgRK5wD1goyrINzQOdgHGcQB23QhlgBcaDTziFYqskVawViBaYshjtXOAeIA+sz2fpwt/M/+vv1twUB3tly0BHMD76f/PX8o2s6B3QO6BwY7pRN+Afpr72POW/m8v5O/pP2+OwbB9sLqSJWkOccvgmmkXIOmLKMg3PAlAVxYKidQ+mopnNYKxArMGVhymKMzsE4GMfqWJEr5KFz0IbOAeKAKQuxgmE6B+tgHZwDOgfj4BxI6RzhnLyhI41ennQgz845EO8cxTfBqqkcvgmGqjqHe2WDOHWvrCkLUxbWCgbeOeSKXNE5aEOsgDiQ0DnEiljhHFjbOQrrqMc4fLYCnQM6B0xZEAcq6xxKRzWdw1qBWIEpC1MWYgV1xYpckSurxGHJWrL/cI5w3Curc8CUhSkLZKwV98oGsXSvrM9WoHNA54ApC+JAZZ1D6aimc1grSHMOvmGsmLLUIVZAHEhZK3JFrugctCFWQBzI6BxiRaxwDpxBHCXgscDG7raD7py2U+34OoY4x7mdTfpIVsbymXfhHCXBO+gj2jNCLuLk0qubQe9h/umHC5lUDm5vhvzZ0b1ipJ3zdKSvGwknHP5NsOmtK/PPP13FoLMNvXyzpPfQNCTS+ZFGM6vs/aDbWHEI6KOQgjhQa6zIFegcECsgDiTEiltlwTlgrYBzwJQF5wBxgDhQT+dQOsA5QBwwZcE50KNzMA6sjhW5Ap0DOgeIA2IFnAPWCjgHdA5wDhAHcIo/gpodSTdvWOQAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADbklEQVR42u3bPW4TURiF4bFxA9QBUqShoAApy0CCNEikQQQkKlgDC2ANgIQoCKKhSMHPClgCKWgpgAUkdL50KI7HSI7m+2bm8rxykTSxfefo/MSeydUvDxugjVkpxSmglakjAHFg/VhppAo4B4gDHcaKXIHOAbEC4oBYAefAIJ2jsA5wDugc4BwgDhAHBto5lA5wDhAHTFlwDhAHBhkrcgWrxGHJQqyAOGDKgnPAWgHngM6BemIliaPnXx13V1x8cqMScZBF0JFGS2RKGWOXSKQ4Sol7UEaGPsIuX6BzHL04dPEy9BF2zrOgsXLc9orf7b8JPab775/+/fnt7rPki5T27Pf2Hizr48Lj6xGx0oQ80pXx/9B+kgEXMSRWjl8eUkayPpbPfARrhTLGe6o+W6mJ0rU4aIM2eowVjBTigFgRK5wD1goyrINzQOdgHGcQB23QhlgBcaDTziFYqskVawViBaYshjtXOAeIA+sz2fpwt/M/+vv1twUB3tly0BHMD76f/PX8o2s6B3QO6BwY7pRN+Afpr72POW/m8v5O/pP2+OwbB9sLqSJWkOccvgmmkXIOmLKMg3PAlAVxYKidQ+mopnNYKxArMGVhymKMzsE4GMfqWJEr5KFz0IbOAeKAKQuxgmE6B+tgHZwDOgfj4BxI6RzhnLyhI41ennQgz845EO8cxTfBqqkcvgmGqjqHe2WDOHWvrCkLUxbWCgbeOeSKXNE5aEOsgDiQ0DnEiljhHFjbOQrrqMc4fLYCnQM6B0xZEAcq6xxKRzWdw1qBWIEpC1MWYgV1xYpckSurxGHJWrL/cI5w3Curc8CUhSkLZKwV98oGsXSvrM9WoHNA54ApC+JAZZ1D6aimc1grSHMOvmGsmLLUIVZAHEhZK3JFrugctCFWQBzI6BxiRaxwDpxBHCXgscDG7raD7py2U+34OoY4x7mdTfpIVsbymXfhHCXBO+gj2jNCLuLk0qubQe9h/umHC5lUDm5vhvzZ0b1ipJ3zdKSvGwknHP5NsOmtK/PPP13FoLMNvXyzpPfQNCTS+ZFGM6vs/aDbWHEI6KOQgjhQa6zIFegcECsgDiTEiltlwTlgrYBzwJQF5wBxgDhQT+dQOsA5QBwwZcE50KNzMA6sjhW5Ap0DOgeIA2IFnAPWCjgHdA5wDhAHcIo/gpodSTdvWOQAAAAASUVORK5CYII=">
+<title>パチ管理</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { touch-action: manipulation; }
+  body {
+    margin: 0; background: #000; color: #f2f2f2;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: 15px; line-height: 1.45;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+    background: rgba(0,0,0,.94); border-bottom: 1px solid #1f3d28;
+  }
+  #updated { font-size: 13px; color: #a7f3c0; font-variant-numeric: tabular-nums; }
+  #updated .label { color: #8a8a8a; margin-right: 6px; }
+  #reload {
+    min-height: 40px; padding: 8px 18px; border: 1px solid #22c55e; border-radius: 999px;
+    background: #052e16; color: #4ade80; font-size: 15px; font-weight: 600; cursor: pointer;
+    touch-action: manipulation; flex: none;
+  }
+  #reload:active { background: #14532d; }
+  #reload:disabled { opacity: .45; }
+  main { max-width: 860px; margin: 0 auto; padding: 6px 10px 28px; }
+  section { margin-top: 20px; }
+  h2 {
+    font-size: 18px; margin: 0 2px 8px; font-weight: 700;
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  h2 .count { font-size: 13px; color: #4ade80; font-weight: 600; }
+  h3 { font-size: 16px; margin: 22px 2px 8px; color: #bbf7d0; }
+  table {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+    border: 1px solid #2a2a2a; border-radius: 8px; overflow: hidden;
+  }
+  th, td {
+    padding: 8px 8px; text-align: left; vertical-align: top;
+    border-bottom: 1px solid #222; overflow-wrap: anywhere; word-break: break-word;
+  }
+  th { background: #14532d; color: #dcfce7; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  tbody tr:nth-child(even) td { background: #101410; }
+  tbody tr:last-child td { border-bottom: none; }
+  td .sub { display: block; margin-top: 3px; font-size: 13px; color: #9ca3af; }
+  td.empty { color: #555; }
+  td a { color: #4ade80; font-weight: 600; padding: 6px 2px; display: inline-block; }
+  .ok { color: #4ade80; font-weight: 700; }
+  .ng { color: #f87171; font-weight: 700; }
+  .msg { padding: 14px 10px; color: #9ca3af; border: 1px solid #2a2a2a; border-radius: 8px; background: #0a0a0a; }
+  .msg.error { color: #fca5a5; }
+  details { margin-top: 28px; border-top: 1px solid #1f3d28; }
+  summary {
+    min-height: 52px; display: flex; align-items: center; gap: 8px;
+    font-size: 17px; font-weight: 700; color: #4ade80; cursor: pointer;
+    list-style: none; touch-action: manipulation; padding: 4px 2px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "▸"; margin-left: auto; color: #4ade80; }
+  details[open] summary::after { content: "▾"; }
+  .entry { border: 1px solid #2a2a2a; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+  .entry .head {
+    background: #101410; padding: 8px 10px; font-weight: 700; font-size: 15px;
+    border-bottom: 1px solid #222; overflow-wrap: anywhere;
+  }
+  .entry dl { margin: 0; }
+  .entry .row { display: flex; border-bottom: 1px solid #1c1c1c; }
+  .entry .row:last-child { border-bottom: none; }
+  .entry dt {
+    flex: 0 0 34%; max-width: 150px; padding: 7px 10px; color: #86efac;
+    font-size: 13px; font-weight: 600; overflow-wrap: anywhere;
+  }
+  .entry dd { flex: 1; margin: 0; padding: 7px 10px 7px 0; overflow-wrap: anywhere; word-break: break-word; }
+  .entry dd a { color: #4ade80; font-weight: 600; padding: 6px 2px; display: inline-block; }
+  .note { font-size: 13px; color: #8a8a8a; margin: 6px 2px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div id="updated"><span class="label">最終更新</span><span id="updated-time">読み込み中…</span></div>
+  <button id="reload" type="button">再読み込み</button>
+</header>
+<main>
+  <section>
+    <h2>新台一覧<span class="count" id="count-shintai"></span></h2>
+    <div id="box-shintai"><div class="msg">読み込み中…</div></div>
+  </section>
+  <section>
+    <h2>島図の最終更新<span class="count" id="count-shimazu"></span></h2>
+    <div id="box-shimazu"><div class="msg">読み込み中…</div></div>
+  </section>
+  <section>
+    <h2>やること（未）<span class="count" id="count-yaru"></span></h2>
+    <div id="box-yaru"><div class="msg">読み込み中…</div></div>
+  </section>
+  <details id="detail">
+    <summary>詳細</summary>
+    <section>
+      <h3>島図状態</h3>
+      <div id="box-joutai"><div class="msg">読み込み中…</div></div>
+    </section>
+    <section>
+      <h3>入替台帳</h3>
+      <div id="box-daichou"><div class="msg">読み込み中…</div></div>
+    </section>
+    <section>
+      <h3>入替告知</h3>
+      <div id="box-kokuchi"><div class="msg">読み込み中…</div></div>
+    </section>
+    <section>
+      <h3>取得ログ</h3>
+      <div id="box-log"><div class="msg">読み込み中…</div></div>
+    </section>
+  </details>
+</main>
+<script>
+"use strict";
+var FILES = {
+  shintai: "shintai", shimazu: "shimazu", yaru: "yaru",
+  joutai: "joutai", daichou: "daichou", kokuchi: "kokuchi", log: "log"
+};
+var ERROR_TEXT = "読み込めませんでした（未作成か通信エラー）";
+var COL_WIDTH = {
+  "日付": "54px", "店": "66px", "島図": "46px", "最終更新": "66px",
+  "期限": "82px", "状態": "52px", "台数": "52px"
+};
+
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], row = [], cell = "", inQuotes = false, i, c;
+  for (i = 0; i < text.length; i++) {
+    c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; }
+        else inQuotes = false;
+      } else cell += c;
+    } else if (c === '"') {
+      inQuotes = true;
+    } else if (c === ",") {
+      row.push(cell); cell = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); cell = "";
+      rows.push(row); row = [];
+    } else cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(function (r) {
+    return r.some(function (v) { return v.trim() !== ""; });
+  });
+}
+
+function fetchCSV(id) {
+  var url = "kanri/" + id + ".csv?_=" + Date.now();
+  return fetch(url, { cache: "no-store" }).then(function (res) {
+    if (!res.ok) throw new Error("http " + res.status);
+    return res.text();
+  }).then(function (text) {
+    if (!text || text.trim().charAt(0) === "<") throw new Error("not csv");
+    var rows = parseCSV(text);
+    if (!rows.length) throw new Error("empty");
+    return rows;
+  });
+}
+
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function fillCell(td, value) {
+  var v = (value == null ? "" : String(value)).trim();
+  if (v === "") { td.className = "empty"; td.textContent = "—"; return; }
+  if (/^https?:\/\/\S+$/.test(v)) {
+    var a = el("a", null, "リンク");
+    a.href = v; a.target = "_blank"; a.rel = "noopener";
+    td.appendChild(a);
+    return;
+  }
+  if (v === "成功") td.appendChild(el("span", "ok", v));
+  else if (v === "失敗") td.appendChild(el("span", "ng", v));
+  else td.textContent = v;
+}
+
+function showMsg(box, text, isError) {
+  box.textContent = "";
+  box.appendChild(el("div", "msg" + (isError ? " error" : ""), text));
+}
+
+function setCount(id, n) {
+  document.getElementById(id).textContent = n == null ? "" : n + "件";
+}
+
+/* 普通の表（列が少ないもの） */
+function renderTable(box, header, dataRows) {
+  box.textContent = "";
+  var table = el("table");
+  var colgroup = el("colgroup");
+  header.forEach(function (h) {
+    var col = el("col");
+    if (COL_WIDTH[h.trim()]) col.style.width = COL_WIDTH[h.trim()];
+    colgroup.appendChild(col);
+  });
+  table.appendChild(colgroup);
+  var thead = el("thead"), htr = el("tr");
+  header.forEach(function (h) { htr.appendChild(el("th", null, h)); });
+  thead.appendChild(htr);
+  table.appendChild(thead);
+  var tbody = el("tbody");
+  dataRows.forEach(function (r) {
+    var tr = el("tr");
+    header.forEach(function (_, i) {
+      var td = el("td");
+      fillCell(td, r[i]);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  box.appendChild(table);
+}
+
+/* 列が多い詳細用：1行を「見出し＋項目：値」に積む */
+function renderStacked(box, header, dataRows, cap) {
+  box.textContent = "";
+  var total = dataRows.length;
+  var rows = cap && total > cap ? dataRows.slice(0, cap) : dataRows;
+  var titleIdx = [];
+  ["店", "機種", "対象", "結果"].forEach(function (name) {
+    var i = header.indexOf(name);
+    if (i >= 0 && titleIdx.length < 2) titleIdx.push(i);
+  });
+  if (!titleIdx.length) titleIdx = [0];
+  rows.forEach(function (r) {
+    var entry = el("div", "entry");
+    var title = titleIdx.map(function (i) { return (r[i] || "").trim(); })
+                        .filter(Boolean).join("　");
+    entry.appendChild(el("div", "head", title || "（無題）"));
+    var dl = el("dl");
+    header.forEach(function (h, i) {
+      if (titleIdx.indexOf(i) >= 0) return;
+      var v = (r[i] || "").trim();
+      if (v === "") return;
+      var row = el("div", "row");
+      row.appendChild(el("dt", null, h));
+      var dd = el("dd");
+      fillCell(dd, v);
+      row.appendChild(dd);
+      dl.appendChild(row);
+    });
+    entry.appendChild(dl);
+    box.appendChild(entry);
+  });
+  if (cap && total > cap) {
+    box.appendChild(el("p", "note", "直近" + cap + "件を表示（全" + total + "件）"));
+  }
+}
+
+function loadSimple(key, countId) {
+  var box = document.getElementById("box-" + key);
+  return fetchCSV(FILES[key]).then(function (rows) {
+    var data = rows.slice(1);
+    setCount(countId, data.length);
+    if (!data.length) { showMsg(box, "データなし"); return; }
+    renderTable(box, rows[0], data);
+  }).catch(function () {
+    setCount(countId, null);
+    showMsg(box, ERROR_TEXT, true);
+  });
+}
+
+function loadYaru() {
+  var box = document.getElementById("box-yaru");
+  return fetchCSV(FILES.yaru).then(function (rows) {
+    var header = rows[0].map(function (h) { return h.trim(); });
+    var stateIdx = header.indexOf("状態");
+    var data = rows.slice(1).filter(function (r) {
+      return stateIdx < 0 || (r[stateIdx] || "").trim() === "未";
+    });
+    setCount("count-yaru", data.length);
+    if (!data.length) { showMsg(box, "「未」のやることはありません"); return; }
+    var iShop = header.indexOf("店"), iWork = header.indexOf("作業"),
+        iWhy = header.indexOf("理由"), iDue = header.indexOf("期限");
+    if (iShop < 0 || iWork < 0) { renderTable(box, rows[0], data); return; }
+    box.textContent = "";
+    var table = el("table");
+    var colgroup = el("colgroup");
+    ["76px", "", "82px"].forEach(function (w) {
+      var col = el("col"); if (w) col.style.width = w; colgroup.appendChild(col);
+    });
+    table.appendChild(colgroup);
+    var thead = el("thead"), htr = el("tr");
+    ["店", "作業", "期限"].forEach(function (h) { htr.appendChild(el("th", null, h)); });
+    thead.appendChild(htr); table.appendChild(thead);
+    var tbody = el("tbody");
+    data.forEach(function (r) {
+      var tr = el("tr");
+      var tdShop = el("td"); fillCell(tdShop, r[iShop]); tr.appendChild(tdShop);
+      var tdWork = el("td");
+      tdWork.appendChild(document.createTextNode((r[iWork] || "").trim()));
+      if (iWhy >= 0 && (r[iWhy] || "").trim()) {
+        tdWork.appendChild(el("span", "sub", (r[iWhy] || "").trim()));
+      }
+      tr.appendChild(tdWork);
+      var tdDue = el("td"); fillCell(tdDue, iDue >= 0 ? r[iDue] : ""); tr.appendChild(tdDue);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    box.appendChild(table);
+  }).catch(function () {
+    setCount("count-yaru", null);
+    showMsg(box, ERROR_TEXT, true);
+  });
+}
+
+function loadDetailOne(key, reverse) {
+  var box = document.getElementById("box-" + key);
+  showMsg(box, "読み込み中…");
+  return fetchCSV(FILES[key]).then(function (rows) {
+    var data = rows.slice(1);
+    if (!data.length) { showMsg(box, "データなし"); return; }
+    if (reverse) data = data.slice().reverse();
+    renderStacked(box, rows[0].map(function (h) { return h.trim(); }), data, 100);
+  }).catch(function () {
+    showMsg(box, ERROR_TEXT, true);
+  });
+}
+
+var detailLoaded = false;
+function loadDetail() {
+  detailLoaded = true;
+  return Promise.all([
+    loadDetailOne("joutai", false),
+    loadDetailOne("daichou", true),
+    loadDetailOne("kokuchi", true),
+    loadDetailOne("log", true)
+  ]);
+}
+
+function stampTime() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  document.getElementById("updated-time").textContent =
+    (d.getMonth() + 1) + "/" + d.getDate() + " " +
+    p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) + " 読み込み";
+}
+
+var loading = false;
+function loadMain() {
+  if (loading) return;
+  loading = true;
+  var btn = document.getElementById("reload");
+  btn.disabled = true;
+  btn.textContent = "読み込み中…";
+  var jobs = [
+    loadSimple("shintai", "count-shintai"),
+    loadSimple("shimazu", "count-shimazu"),
+    loadYaru()
+  ];
+  if (detailLoaded) jobs.push(loadDetail());
+  Promise.all(jobs).then(function () {
+    stampTime();
+    loading = false;
+    btn.disabled = false;
+    btn.textContent = "再読み込み";
+  });
+}
+
+document.getElementById("reload").addEventListener("click", loadMain);
+document.getElementById("detail").addEventListener("toggle", function (e) {
+  if (e.target.open && !detailLoaded) loadDetail();
+});
+loadMain();
+</script>
+</body>
+</html>
