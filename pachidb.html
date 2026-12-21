@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>パチスロDB</title>
+<link rel="apple-touch-icon" href="pachidb-icon-180.png">
+<link rel="icon" href="pachidb-icon-512.png">
+<meta name="apple-mobile-web-app-title" content="パチスロDB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -305,7 +308,7 @@ function sendMemo() {
   call('addMemo', $('#mm').value, t).then(() => { $('#mt').value = ''; cur ? show() : home(); });
 }
 
-const APP_VER = '8';
+const APP_VER = '9';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
