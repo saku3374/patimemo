@@ -34,6 +34,12 @@ main{padding:10px 10px 30px;max-width:640px;margin:0 auto}
 .soon .r:first-of-type{border-top:0}
 .soon b{margin-right:6px}
 .soon .sub{display:block;font-size:12px;color:#d6c27a}
+.machi{background:#0b1626;border:1px solid #1d4ed8;border-radius:12px;padding:8px 10px;margin-bottom:12px}
+.machi .h{font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:2px}
+.machi .r{padding:5px 0;border-top:1px solid #1e2f4d;overflow-wrap:anywhere}
+.machi .h+.r{border-top:0}
+.machi b{margin-right:6px}
+.machi .sub{font-size:12px;color:#9ca3af;margin-left:6px;white-space:nowrap}
 .tabs{display:flex;background:#121212;border-radius:10px;padding:3px;margin-bottom:6px}
 .tab{flex:1;border:0;background:none;color:#aaa;font-size:15px;font-weight:600;padding:8px 0;border-radius:8px}
 .tab.on{background:#14532d;color:#fff}
@@ -57,6 +63,7 @@ main{padding:10px 10px 30px;max-width:640px;margin:0 auto}
   <div class="grid" id="shops"></div>
 </div>
 <main>
+  <div id="machi"></div>
   <div id="soon"></div>
   <div class="tabs">
     <button class="tab on" data-t="shintai" type="button">新台</button>
@@ -107,8 +114,14 @@ function render(sh,ni,ya){
  if(!open.length)Y.appendChild(el("div","msg","なし"));
  open.forEach(function(r){var row=el("div","row");row.appendChild(el("div","sh",r["店"]));var tx=el("div","tx",r["作業"]);if(r["理由"])tx.appendChild(el("span","sub",r["理由"]));row.appendChild(tx);Y.appendChild(row)});
 }
+function renderMachi(ma){
+ var m=document.getElementById("machi");m.textContent="";
+ var un=ma.filter(function(r){return r["内容"]&&r["状態"]!=="済み"});if(!un.length)return;
+ var box=el("div","machi");box.appendChild(el("div","h","返事待ち "+un.length+"件"));
+ un.forEach(function(r){var d=el("div","r");d.appendChild(el("b",null,r["AI"]));d.appendChild(document.createTextNode(r["内容"]));var t=(r["日時"]||"").match(/^\d+-(\d+)-(\d+)/);if(t)d.appendChild(el("span","sub",(+t[1])+"/"+(+t[2])));box.appendChild(d)});
+ m.appendChild(box)}
 function all(){var b=document.getElementById("reload");b.disabled=true;
- Promise.all([load("shimazu"),load("shintai"),load("yaru")]).then(function(v){render(v[0],v[1],v[2]);var d=new Date();document.getElementById("time").textContent=(d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+" 読み込み"}).catch(function(){document.getElementById("time").textContent="読み込めませんでした"}).then(function(){b.disabled=false})}
+ Promise.all([load("shimazu"),load("shintai"),load("yaru"),load("machi").catch(function(){return[]})]).then(function(v){render(v[0],v[1],v[2]);renderMachi(v[3]);var d=new Date();document.getElementById("time").textContent=(d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+" 読み込み"}).catch(function(){document.getElementById("time").textContent="読み込めませんでした"}).then(function(){b.disabled=false})}
 document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===t)});document.querySelectorAll(".list").forEach(function(l){l.classList.toggle("on",l.id==="l-"+t.dataset.t)})})});
 document.getElementById("reload").addEventListener("click",all);
 all();
