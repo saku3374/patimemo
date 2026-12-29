@@ -54,6 +54,40 @@ main{padding:10px 10px 30px;max-width:640px;margin:0 auto}
 .row .mk{flex:0 0 22px;text-align:center}
 .sep{font-size:12px;font-weight:700;color:#4ade80;margin:10px 2px 0}
 .msg{color:#888;padding:14px 2px}
+.evbar{display:flex;gap:6px;align-items:center;margin:4px 0 6px}
+.seg{display:flex;background:#121212;border-radius:8px;padding:2px}
+.seg button{border:0;background:none;color:#aaa;font-size:13px;font-weight:600;padding:5px 12px;border-radius:6px}
+.seg button.on{background:#1f2937;color:#fff}
+.chips{display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.chip{flex:0 0 auto;border:1px solid #333;background:#111;color:#ccc;border-radius:999px;padding:4px 10px;font-size:12px}
+.chip.on{background:#14532d;border-color:#166534;color:#fff}
+.day{margin-top:8px;border-radius:10px;background:#0d0d0d;border:1px solid #1c1c1c;overflow:hidden}
+.day .dh{display:flex;justify-content:space-between;padding:6px 10px;font-weight:700;background:#151515}
+.day .dh .off{font-size:11px;font-weight:700;color:#fca5a5}
+.day.off{opacity:.55}
+.day.off .dh{background:#1f1212}
+.ev{display:flex;gap:6px;align-items:baseline;padding:5px 10px;border-top:1px solid #1a1a1a}
+.ev .es{flex:0 0 56px;font-weight:700;white-space:nowrap;font-size:13px}
+.ev .tx{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.k{display:inline-block;flex:0 0 auto;font-size:10px;font-weight:800;border-radius:4px;padding:1px 4px;color:#000}
+.k-特日{background:#f59e0b}.k-新台{background:#22c55e}.k-取材{background:#60a5fa}.k-来店{background:#c084fc}.k-店イベ{background:#f472b6}.k-周年{background:#facc15}.k-休み{background:#6b7280;color:#fff}
+.mh{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
+.mh button{border:1px solid #333;background:#111;color:#ccc;border-radius:8px;padding:3px 12px;font-size:15px}
+.mh b{font-size:15px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal .w{text-align:center;font-size:11px;color:#888;padding:2px 0}
+.cal .w.su{color:#f87171}.cal .w.sa{color:#60a5fa}
+.cell{min-height:62px;background:#0f0f0f;border:1px solid #1c1c1c;border-radius:6px;padding:2px;font-size:11px;position:relative}
+.cell .n{font-weight:700;font-size:12px}
+.cell.off{background:#1a0f0f}
+.cell.off .n{color:#f87171}
+.cell .hz{position:absolute;top:2px;right:3px;font-size:9px;color:#fca5a5}
+.cell.today{border-color:#22c55e}
+.cell.sel{outline:2px solid #facc15}
+.cell.empty{background:none;border:0}
+.cell .dots{display:flex;flex-wrap:wrap;gap:1px;margin-top:2px}
+.cell .dots span{font-size:10px;font-weight:800;border-radius:3px;padding:0 2px;color:#000;line-height:14px}
+.evleg{font-size:11px;color:#888;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .legend{font-size:11px;color:#777;margin-top:16px;text-align:center}
 </style>
 </head>
@@ -69,11 +103,13 @@ main{padding:10px 10px 30px;max-width:640px;margin:0 auto}
     <button class="tab on" data-t="shintai" type="button">新台</button>
     <button class="tab" data-t="shimazu" type="button">島図の反映</button>
     <button class="tab" data-t="yaru" type="button">やること<span class="c" id="c-yaru"></span></button>
+    <button class="tab" data-t="event" type="button">イベント</button>
   </div>
   <div class="list on" id="l-shintai"></div>
   <div class="list" id="l-shimazu"></div>
   <div class="list" id="l-yaru"></div>
-  <div class="legend">✅反映済み　🟡ほぼ反映（一部推定）　❌未反映　？未確認</div>
+  <div class="list" id="l-event"><div class="evbar"><div class="seg" id="evmode"><button type="button" data-m="w" class="on">週間</button><button type="button" data-m="m">月間</button></div></div><div class="chips" id="evshops"></div><div id="evbody"></div><div class="evleg"><span class="k k-特日">特日</span><span class="k k-新台">新台</span><span class="k k-取材">取材</span><span class="k k-来店">来店</span><span class="k k-店イベ">店イベ</span><span class="k k-周年">周年</span><span>日曜・祝日は赤＝稼働なし</span></div></div>
+  <div class="legend" id="leg">✅反映済み　🟡ほぼ反映（一部推定）　❌未反映　？未確認</div>
 </main>
 <script>
 "use strict";
@@ -120,9 +156,41 @@ function renderMachi(ma){
  var box=el("div","machi");box.appendChild(el("div","h","返事待ち "+un.length+"件"));
  un.forEach(function(r){var d=el("div","r");d.appendChild(el("b",null,r["AI"]));d.appendChild(document.createTextNode(r["内容"]));var t=(r["日時"]||"").match(/^\d+-(\d+)-(\d+)/);if(t)d.appendChild(el("span","sub",(+t[1])+"/"+(+t[2])));box.appendChild(d)});
  m.appendChild(box)}
+
+var HOL={"2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日","2027-03-21":"春分の日","2027-03-22":"振替休日","2027-04-29":"昭和の日","2027-05-03":"憲法記念日","2027-05-04":"みどりの日","2027-05-05":"こどもの日","2027-07-19":"海の日","2027-08-11":"山の日","2027-09-20":"敬老の日","2027-09-23":"秋分の日","2027-10-11":"スポーツの日","2027-11-03":"文化の日","2027-11-23":"勤労感謝の日"};
+var EV=[],EVSHOP="全店",EVMODE="w",EVMON=null,EVSEL=null;
+var SH=["会館","レクサス","グランキ","シャトー","高殿","エムズ","一番","スロラボ"],AB={"会館":"会","レクサス":"レ","グランキ":"グ","シャトー":"シ","高殿":"高","エムズ":"エ","一番":"番","スロラボ":"ス"};
+var KO=["休み","特日","周年","新台","取材","来店","店イベ"],KC={"特日":"#f59e0b","新台":"#22c55e","取材":"#60a5fa","来店":"#c084fc","店イベ":"#f472b6","周年":"#facc15","休み":"#6b7280"};
+function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function isOff(d){return d.getDay()===0||!!HOL[iso(d)]}
+var WD="日月火水木金土";
+function evOf(ds){return EV.filter(function(r){return r["日付"]===ds&&(EVSHOP==="全店"||r["店"]===EVSHOP)}).sort(function(a,b){return SH.indexOf(a["店"])-SH.indexOf(b["店"])||KO.indexOf(a["種類"])-KO.indexOf(b["種類"])})}
+function dayBox(d){var ds=iso(d),off=isOff(d),box=el("div","day"+(off?" off":""));var h=el("div","dh");h.appendChild(el("span",null,(d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+")"));if(off)h.appendChild(el("span","off",(HOL[ds]?HOL[ds]+"・":"")+"稼働なし"));box.appendChild(h);
+ var es=evOf(ds);if(!es.length){var e=el("div","ev");e.appendChild(el("span","tx","—"));box.appendChild(e)}
+ es.forEach(function(r){var e=el("div","ev");e.appendChild(el("span","es",r["店"]));e.appendChild(el("span","k k-"+r["種類"],r["種類"]));e.appendChild(el("span","tx",r["内容"]));box.appendChild(e)});return box}
+function renderEv(){
+ var C=document.getElementById("evshops");C.textContent="";["全店"].concat(SH).forEach(function(n){var b=el("button","chip"+(n===EVSHOP?" on":""),n);b.type="button";b.onclick=function(){EVSHOP=n;renderEv()};C.appendChild(b)});
+ document.querySelectorAll("#evmode button").forEach(function(b){b.classList.toggle("on",b.dataset.m===EVMODE)});
+ var B=document.getElementById("evbody");B.textContent="";var t=new Date();t.setHours(0,0,0,0);
+ if(EVMODE==="w"){for(var i=0;i<7;i++){var d=new Date(t);d.setDate(t.getDate()+i);B.appendChild(dayBox(d))}return}
+ if(!EVMON)EVMON=new Date(t.getFullYear(),t.getMonth(),1);
+ var mh=el("div","mh"),pv=el("button",null,"‹"),nx=el("button",null,"›");pv.type=nx.type="button";
+ pv.onclick=function(){EVMON=new Date(EVMON.getFullYear(),EVMON.getMonth()-1,1);EVSEL=null;renderEv()};nx.onclick=function(){EVMON=new Date(EVMON.getFullYear(),EVMON.getMonth()+1,1);EVSEL=null;renderEv()};
+ mh.appendChild(pv);mh.appendChild(el("b",null,EVMON.getFullYear()+"年"+(EVMON.getMonth()+1)+"月"));mh.appendChild(nx);B.appendChild(mh);
+ var g=el("div","cal");for(var w=0;w<7;w++)g.appendChild(el("div","w"+(w===0?" su":w===6?" sa":""),WD[w]));
+ var first=EVMON.getDay(),days=new Date(EVMON.getFullYear(),EVMON.getMonth()+1,0).getDate();
+ for(var j=0;j<first;j++)g.appendChild(el("div","cell empty"));
+ for(var k=1;k<=days;k++){(function(k){var d=new Date(EVMON.getFullYear(),EVMON.getMonth(),k),ds=iso(d),off=isOff(d);
+  var c=el("div","cell"+(off?" off":"")+(d.getTime()===t.getTime()?" today":"")+(EVSEL===ds?" sel":""));c.appendChild(el("div","n",k));if(HOL[ds])c.appendChild(el("span","hz","祝"));
+  var dots=el("div","dots"),seen={};evOf(ds).forEach(function(r){var key=r["店"]+r["種類"];if(r["種類"]==="休み"||seen[key])return;seen[key]=1;var s=el("span",null,EVSHOP==="全店"?AB[r["店"]]:r["種類"].slice(0,1));s.style.background=KC[r["種類"]];dots.appendChild(s)});
+  c.appendChild(dots);c.onclick=function(){EVSEL=ds;renderEv()};g.appendChild(c)})(k)}
+ B.appendChild(g);
+ if(EVSEL){var p=EVSEL.split("-");B.appendChild(dayBox(new Date(+p[0],+p[1]-1,+p[2])))}else B.appendChild(el("div","msg","日付をタップすると中身が出ます"));
+}
+document.querySelectorAll("#evmode button").forEach(function(b){b.addEventListener("click",function(){EVMODE=b.dataset.m;renderEv()})});
 function all(){var b=document.getElementById("reload");b.disabled=true;
- Promise.all([load("shimazu"),load("shintai"),load("yaru"),load("machi").catch(function(){return[]})]).then(function(v){render(v[0],v[1],v[2]);renderMachi(v[3]);var d=new Date();document.getElementById("time").textContent=(d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+" 読み込み"}).catch(function(){document.getElementById("time").textContent="読み込めませんでした"}).then(function(){b.disabled=false})}
-document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===t)});document.querySelectorAll(".list").forEach(function(l){l.classList.toggle("on",l.id==="l-"+t.dataset.t)})})});
+ Promise.all([load("shimazu"),load("shintai"),load("yaru"),load("machi").catch(function(){return[]}),load("event").catch(function(){return[]})]).then(function(v){render(v[0],v[1],v[2]);renderMachi(v[3]);EV=v[4];renderEv();var d=new Date();document.getElementById("time").textContent=(d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+" 読み込み"}).catch(function(){document.getElementById("time").textContent="読み込めませんでした"}).then(function(){b.disabled=false})}
+document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===t)});document.querySelectorAll(".list").forEach(function(l){l.classList.toggle("on",l.id==="l-"+t.dataset.t)});document.getElementById("leg").style.display=t.dataset.t==="event"?"none":""})});
 document.getElementById("reload").addEventListener("click",all);
 all();
 </script>
