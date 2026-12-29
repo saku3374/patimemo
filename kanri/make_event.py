@@ -136,6 +136,18 @@ def main():
                 if not s:
                     s.append(label)
         day += dt.timedelta(days=1)
+    # さくが貼った告知画像などから手で入れた分（kanri/event_manual.csv）
+    mp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "event_manual.csv")
+    if os.path.exists(mp):
+        with open(mp, encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                d, shop, kind, label = (r.get("日付") or "").strip(), (r.get("店") or "").strip(), (r.get("種類") or "").strip(), (r.get("内容") or "").strip()
+                if not d or shop not in SHOPS or kind not in ("休み", "特日", "周年", "新台", "取材", "来店", "店イベ"):
+                    continue
+                s_ = rows.setdefault((d, shop, kind), [])
+                for part in label.split("・"):
+                    if part and part not in s_:
+                        s_.append(part)
     order = {k: i for i, k in enumerate(["休み", "特日", "周年", "新台", "取材", "来店", "店イベ"])}
     out = sorted(rows.items(), key=lambda kv: (kv[0][0], SHOPS.index(kv[0][1]), order[kv[0][2]]))
     with open(dst, "w", encoding="utf-8", newline="") as f:
