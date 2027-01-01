@@ -200,7 +200,7 @@ var PWMEM={};
 function pwSet(i,v){PWMEM[i]=v;try{if(v)localStorage.setItem("pm_pw"+i,v);else localStorage.removeItem("pm_pw"+i)}catch(e){}}
 function pwEdit(i){var v=prompt("入力（空で削除）",pwGet(i));if(v===null)return;pwSet(i,v.trim());renderPw()}
 function renderPw(){var P=document.getElementById("pw");P.textContent="";
- [1,2,3].forEach(function(i){var v=pwGet(i),b=el("button");b.type="button";b.appendChild(document.createTextNode(v?"●●●●":"＋"));
+ [1,2,3].forEach(function(i){var v=pwGet(i),b=el("button");b.type="button";b.appendChild(document.createTextNode(v||"＋"));
   var ed=el("span","ed","✎");ed.onclick=function(ev){ev.stopPropagation();pwEdit(i)};b.appendChild(ed);
   b.onclick=function(){if(!v){pwEdit(i);return}
    var done=function(){b.classList.add("ok");b.childNodes[0].nodeValue="✓";setTimeout(renderPw,1200)};
