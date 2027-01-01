@@ -19,7 +19,7 @@ body{margin:0;background:#000;color:#f2f2f2;font-family:-apple-system,"Hiragino 
 .bar .t{font-size:12px;color:#888}
 #reload{border:1px solid #333;background:#111;color:#ccc;border-radius:999px;padding:4px 12px;font-size:12px}
 .pw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
-.pw button{position:relative;background:#121212;border:1px solid #2a2a2a;border-radius:10px;color:#ddd;font-size:14px;padding:7px 26px 7px 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw button{position:relative;background:#121212;border:1px solid #2a2a2a;border-radius:10px;color:#ddd;font-size:14px;padding:7px 26px 7px 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pw button .no{color:#888;font-size:11px;margin-right:4px}
 .pw button .ed{position:absolute;right:0;top:0;bottom:0;width:24px;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px;border-left:1px solid #2a2a2a}
 .pw button.ok{border-color:#166534;color:#86efac}
@@ -198,12 +198,12 @@ document.querySelectorAll("#evmode button").forEach(function(b){b.addEventListen
 function pwGet(i){try{return localStorage.getItem("pm_pw"+i)||""}catch(e){return PWMEM[i]||""}}
 var PWMEM={};
 function pwSet(i,v){PWMEM[i]=v;try{if(v)localStorage.setItem("pm_pw"+i,v);else localStorage.removeItem("pm_pw"+i)}catch(e){}}
-function pwEdit(i){var v=prompt("パスワード"+i+"（空にすると消えます）",pwGet(i));if(v===null)return;pwSet(i,v.trim());renderPw()}
+function pwEdit(i){var v=prompt("入力（空で削除）",pwGet(i));if(v===null)return;pwSet(i,v.trim());renderPw()}
 function renderPw(){var P=document.getElementById("pw");P.textContent="";
- [1,2,3].forEach(function(i){var v=pwGet(i),b=el("button");b.type="button";b.appendChild(el("span","no","PW"+i));b.appendChild(document.createTextNode(v?"●●●●":"未入力"));
+ [1,2,3].forEach(function(i){var v=pwGet(i),b=el("button");b.type="button";b.appendChild(document.createTextNode(v?"●●●●":"＋"));
   var ed=el("span","ed","✎");ed.onclick=function(ev){ev.stopPropagation();pwEdit(i)};b.appendChild(ed);
   b.onclick=function(){if(!v){pwEdit(i);return}
-   var done=function(){b.classList.add("ok");b.childNodes[1].nodeValue="コピー済";setTimeout(renderPw,1200)};
+   var done=function(){b.classList.add("ok");b.childNodes[0].nodeValue="✓";setTimeout(renderPw,1200)};
    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){prompt("長押しでコピー",v)})}else{prompt("長押しでコピー",v)}};
   P.appendChild(b)})}
 renderPw();
