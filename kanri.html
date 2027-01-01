@@ -76,6 +76,10 @@ main{padding:10px 10px 30px;max-width:640px;margin:0 auto}
 .ev .tx{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
 .k{display:inline-block;flex:0 0 auto;font-size:10px;font-weight:800;border-radius:4px;padding:1px 4px;color:#000}
 .k-特日{background:#f59e0b}.k-新台{background:#22c55e}.k-取材{background:#60a5fa}.k-来店{background:#c084fc}.k-店イベ{background:#f472b6}.k-周年{background:#facc15}.k-休み{background:#6b7280;color:#fff}
+.day .dh .tg{margin-left:6px;border:1px solid #333;background:#111;color:#aaa;border-radius:6px;font-size:11px;padding:2px 6px}
+.day.off{opacity:1}.day.off .ev{opacity:.45}
+.cell.off{background:#0a0a0a;opacity:.45}
+.cell.off .n{color:#f87171}
 .mh{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
 .mh button{border:1px solid #333;background:#111;color:#ccc;border-radius:8px;padding:3px 12px;font-size:15px}
 .mh b{font-size:15px}
@@ -114,7 +118,7 @@ main{padding:10px 10px 30px;max-width:640px;margin:0 auto}
   <div class="list on" id="l-shintai"></div>
   <div class="list" id="l-shimazu"></div>
   <div class="list" id="l-yaru"></div>
-  <div class="list" id="l-event"><div class="evbar"><div class="seg" id="evmode"><button type="button" data-m="w" class="on">週間</button><button type="button" data-m="m">月間</button></div></div><div class="chips" id="evshops"></div><div id="evbody"></div><div class="evleg"><span class="k k-特日">特日</span><span class="k k-新台">新台</span><span class="k k-取材">取材</span><span class="k k-来店">来店</span><span class="k k-店イベ">店イベ</span><span class="k k-周年">周年</span><span>日曜・祝日は赤＝稼働なし</span></div></div>
+  <div class="list" id="l-event"><div class="evbar"><div class="seg" id="evmode"><button type="button" data-m="w" class="on">週間</button><button type="button" data-m="m">月間</button></div></div><div class="chips" id="evshops"></div><div id="evbody"></div><div class="evleg"><span class="k k-特日">特日</span><span class="k k-新台">新台</span><span class="k k-取材">取材</span><span class="k k-来店">来店</span><span class="k k-店イベ">店イベ</span><span class="k k-周年">周年</span><span>暗い日＝稼働なし（日付を開いて変えられます）</span></div></div>
   <div class="legend" id="leg">✅反映済み　🟡ほぼ反映（一部推定）　❌未反映　？未確認</div>
 </main>
 <script>
@@ -168,10 +172,13 @@ var EV=[],EVSHOP="全店",EVMODE="w",EVMON=null,EVSEL=null;
 var SH=["会館","レクサス","グランキ","シャトー","高殿","エムズ","一番","スロラボ"],AB={"会館":"会","レクサス":"レ","グランキ":"グ","シャトー":"シ","高殿":"高","エムズ":"エ","一番":"番","スロラボ":"ス"};
 var KO=["休み","特日","周年","新台","取材","来店","店イベ"],KC={"特日":"#f59e0b","新台":"#22c55e","取材":"#60a5fa","来店":"#c084fc","店イベ":"#f472b6","周年":"#facc15","休み":"#6b7280"};
 function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-function isOff(d){return d.getDay()===0||!!HOL[iso(d)]}
+var OVR={};try{OVR=JSON.parse(localStorage.getItem("pm_off")||"{}")||{}}catch(e){OVR={}}
+function baseOff(d){return d.getDay()===0||!!HOL[iso(d)]}
+function isOff(d){var k=iso(d);if(k in OVR)return OVR[k]===1;return baseOff(d)}
+function toggleOff(d){var k=iso(d),nv=isOff(d)?0:1;if((nv===1)===baseOff(d))delete OVR[k];else OVR[k]=nv;try{localStorage.setItem("pm_off",JSON.stringify(OVR))}catch(e){}renderEv()}
 var WD="日月火水木金土";
 function evOf(ds){return EV.filter(function(r){return r["日付"]===ds&&(EVSHOP==="全店"||r["店"]===EVSHOP)}).sort(function(a,b){return SH.indexOf(a["店"])-SH.indexOf(b["店"])||KO.indexOf(a["種類"])-KO.indexOf(b["種類"])})}
-function dayBox(d){var ds=iso(d),off=isOff(d),box=el("div","day"+(off?" off":""));var h=el("div","dh");h.appendChild(el("span",null,(d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+")"));if(off)h.appendChild(el("span","off",(HOL[ds]?HOL[ds]+"・":"")+"稼働なし"));box.appendChild(h);
+function dayBox(d){var ds=iso(d),off=isOff(d),box=el("div","day"+(off?" off":""));var h=el("div","dh");h.appendChild(el("span",null,(d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+")"));var rt=el("span",null);if(off)rt.appendChild(el("span","off",(HOL[ds]?HOL[ds]+"・":"")+"稼働なし"));var tg=el("button","tg",off?"稼働ありにする":"稼働なしにする");tg.type="button";tg.onclick=function(){toggleOff(d)};rt.appendChild(tg);h.appendChild(rt);box.appendChild(h);
  var es=evOf(ds);if(!es.length){var e=el("div","ev");e.appendChild(el("span","tx","—"));box.appendChild(e)}
  es.forEach(function(r){var e=el("div","ev");e.appendChild(el("span","es",r["店"]));e.appendChild(el("span","k k-"+r["種類"],r["種類"]));e.appendChild(el("span","tx",r["内容"]));box.appendChild(e)});return box}
 function renderEv(){
