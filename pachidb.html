@@ -134,7 +134,7 @@ function list() {
 }
 
 function newM() { const n = prompt('機種名（例：L東京喰種）'); if (n && n.trim()) call('addMachine', n.trim()).then(home); }
-function openM(i) { cur = D.machines[i].機種; show(); }
+function openM(i) { SORTING = null; cur = D.machines[i].機種; show(); }
 function M() { return D.machines.find(x => x.機種 === cur); }
 
 const SITE = {'nana-press.com':'なな徹','chonborista.com':'ちょんぼ','1geki.jp':'一撃','p-gabu.jp':'パチガブ','p-town.dmm.com':'DMM','flick7.net':'flick7','psmaga.com':'psmaga','slolaboratory.com':'すろらぼ','note.com':'note','slopachi-note.com':'スロパチノート','wosaruslot.wpcomstaging.com':'ヲ猿'};
@@ -155,6 +155,9 @@ function show() {
   $('#back').style.display = '';
   $('#title').textContent = cur;
   BS = D.buttons.filter(b => b.機種 === cur && !String(b.言葉).startsWith('@')).sort((a, b) => (Number(b.回数) || 0) - (Number(a.回数) || 0));
+  const ord = getOrder();
+  if (ord.length) BS.sort((a, b) => { const x = ord.indexOf(String(a.言葉)), y = ord.indexOf(String(b.言葉)); return (x < 0 ? 1e6 : x) - (y < 0 ? 1e6 : y); });
+  if (SORTING) BS = SORTING.map(w => BS.find(b => String(b.言葉) === w)).filter(Boolean);
   let h = '<div class="top2">' + TOPSITES.map(([name, dom]) => {
     const reg = D.buttons.find(b => b.機種 === cur && b.言葉 === '@' + name);
     const u = reg && /^https?:\/\//.test(String(reg.URL).split('|').pop()) ? String(reg.URL).split('|').pop()
@@ -166,6 +169,12 @@ function show() {
   h += '<div class="tplbar"><button class="tplbtn" onclick="copyTpl()">📋 稼働まとめテンプレ</button><button onclick="editTpl()">編集</button></div>';
   h += '<div class="tplbar"><button class="tplbtn" onclick="saveRefLink()">＋リンク保存</button></div>';
   h += '<div class="srch"><input id="sq" placeholder="調べたいこと（例：CZ画面）" onkeydown="if(event.key===\'Enter\')doSearch()"><button onclick="doSearch()">検索</button></div>';
+  if (SORTING) {
+    h += '<div class="tplbar"><button class="tplbtn" onclick="endSort(true)">✅ 完了</button><button onclick="endSort(false)">やめる</button></div>';
+    h += '<div class="card">' + BS.map((b, i) => `<div class="row"><span class="w">${esc(b.言葉)}</span><button class="mini" onclick="moveB(${i},-1)">↑</button><button class="mini" onclick="moveB(${i},1)">↓</button></div>`).join('') + '</div>';
+    $('#main').innerHTML = h; fillSel(); return;
+  }
+  h += '<div style="text-align:right;margin:-4px 0 6px"><button class="mini" onclick="startSort()">並べ替え</button></div>';
   h += '<div class="card">' + (BS.map((b, i) => {
     const ps = pages(b);
     const list = ps.length >= 2 || ps.some(p => p.img) || (b.言葉 === REF && ps.length > 0);
@@ -239,6 +248,25 @@ function renamePage(i, j) {
   ps[j].label = (t.trim() || (ps[j].img ? '画像' : refLabel(ps[j].url))).replace(/[|\n]/g, ' ');
   OPEN = i;
   save(b, ps).then(() => { flash('✅ 変更しました'); show(); });
+}
+let SORTING = null;
+function getOrder() {
+  const r = D.buttons.find(b => b.機種 === cur && b.言葉 === '@並び順');
+  return r ? String(r.URL || '').split('\n').map(s => s.trim()).filter(Boolean) : [];
+}
+function startSort() { SORTING = BS.map(b => String(b.言葉)); show(); }
+function moveB(i, d) {
+  const j = i + d; if (j < 0 || j >= SORTING.length) return;
+  [SORTING[i], SORTING[j]] = [SORTING[j], SORTING[i]]; show();
+}
+function endSort(ok) {
+  const list = SORTING; SORTING = null;
+  if (!ok) return show();
+  const text = list.join('\n');
+  const r = D.buttons.find(b => b.機種 === cur && b.言葉 === '@並び順');
+  const p = r ? post('pin', r._row, text) : call('useWord', cur, '@並び順').then(() => { const n = D.buttons.find(b => b.機種 === cur && b.言葉 === '@並び順'); return n ? post('pin', n._row, text) : null; });
+  show();
+  p.then(() => { flash('✅ 並び順を保存しました'); show(); });
 }
 function getTpl() { return D.buttons.find(b => b.機種 === cur && b.言葉 === '@テンプレ'); }
 function flash(msg) { $('#load').textContent = msg; setTimeout(() => { if ($('#load').textContent === msg) $('#load').textContent = ''; }, 2000); }
@@ -347,7 +375,7 @@ function sendMemo() {
   call('addMemo', $('#mm').value, t).then(() => { $('#mt').value = ''; cur ? show() : home(); });
 }
 
-const APP_VER = '12';
+const APP_VER = '13';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
