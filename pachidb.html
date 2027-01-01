@@ -162,7 +162,7 @@ function show() {
   h += '<div class="srch"><input id="sq" placeholder="調べたいこと（例：CZ画面）" onkeydown="if(event.key===\'Enter\')doSearch()"><button onclick="doSearch()">検索</button></div>';
   h += '<div class="card">' + (BS.map((b, i) => {
     const ps = pages(b);
-    const list = ps.length >= 2 || ps.some(p => p.img);
+    const list = ps.length >= 2 || ps.some(p => p.img) || (b.言葉 === REF && ps.length > 0);
     let r = '<div class="row">';
     const hasImg = ps.some(p => p.img);
     if (hasImg) r += `<a class="w" href="#" onclick="openViewer(${i});return false">${esc(b.言葉)}</a><span class="s">🖼${ps.filter(p => p.img).length}</span>`;
@@ -171,8 +171,8 @@ function show() {
     r += `<button class="mini" onclick="addPage(${i})">📌</button><button class="mini" onclick="pickImg(${i})">📷</button><button class="mini" onclick="delB(${b._row})">×</button></div>`;
     if (list && OPEN === i && !hasImg) {
       r += ps.map((p, j) => p.img
-        ? `<div style="padding:8px 0 8px 16px;border-bottom:1px solid #eee"><div class="small" style="display:flex;justify-content:space-between;align-items:center">${esc(p.label)}<button class="mini" onclick="delPage(${i},${j})">×</button></div><img data-img="${esc(p.img)}" style="width:100%;border-radius:8px;margin-top:6px;background:#eee;min-height:60px" alt=""></div>`
-        : `<div class="row" style="padding-left:16px"><a class="w" href="${esc(p.url)}" target="_blank" onclick="bump(${i})">${esc(p.label)}</a><button class="mini" onclick="delPage(${i},${j})">×</button></div>`).join('');
+        ? `<div style="padding:8px 0 8px 16px;border-bottom:1px solid #eee"><div class="small" style="display:flex;justify-content:space-between;align-items:center">${esc(p.label)}<button class="mini" onclick="renamePage(${i},${j})">✏️</button><button class="mini" onclick="delPage(${i},${j})">×</button></div><img data-img="${esc(p.img)}" style="width:100%;border-radius:8px;margin-top:6px;background:#eee;min-height:60px" alt=""></div>`
+        : `<div class="row" style="padding-left:16px"><a class="w" href="${esc(p.url)}" target="_blank" onclick="bump(${i})">${esc(p.label)}</a><button class="mini" onclick="renamePage(${i},${j})">✏️</button><button class="mini" onclick="delPage(${i},${j})">×</button></div>`).join('');
       r += `<div class="row" style="padding-left:16px"><a class="w" href="${esc(searchUrl(b.言葉))}" target="_blank" onclick="bump(${i})">🔍 検索する</a></div>`;
     }
     return r;
@@ -192,8 +192,8 @@ function openViewer(i) {
   let v = `<div class="vh"><b style="flex:1;font-size:17px">${esc(b.言葉)}</b><button onclick="closeViewer()">✕ 閉じる</button></div>`;
   v += ps.filter(p => p.img).map(p => `<div class="small">${esc(p.label)}</div><img data-img="${esc(p.img)}" alt="">`).join('');
   v += '<div class="card">' + ps.map((p, j) => p.img
-    ? `<div class="row"><span class="w">🖼 ${esc(p.label)}</span><button class="mini" onclick="closeViewer();delPage(${i},${j})">×</button></div>`
-    : `<div class="row"><a class="w" href="${esc(p.url)}" target="_blank">${esc(p.label)}</a><button class="mini" onclick="closeViewer();delPage(${i},${j})">×</button></div>`).join('')
+    ? `<div class="row"><span class="w">🖼 ${esc(p.label)}</span><button class="mini" onclick="closeViewer();renamePage(${i},${j})">✏️</button><button class="mini" onclick="closeViewer();delPage(${i},${j})">×</button></div>`
+    : `<div class="row"><a class="w" href="${esc(p.url)}" target="_blank">${esc(p.label)}</a><button class="mini" onclick="closeViewer();renamePage(${i},${j})">✏️</button><button class="mini" onclick="closeViewer();delPage(${i},${j})">×</button></div>`).join('')
     + `<div class="row"><a class="w" href="${esc(searchUrl(b.言葉))}" target="_blank">🔍 検索する</a></div></div>`;
   const el = $('#viewer');
   el.innerHTML = v; el.style.display = 'block'; el.scrollTop = 0;
@@ -219,11 +219,20 @@ function saveRefLink() {
   const addTo = b => {
     const ps = pages(b);
     if (ps.some(p => p.url === u)) { flash('保存済みです'); return; }
-    return save(b, ps.concat([{ label: refLabel(u).replace(/[|\n]/g, ' '), url: u }])).then(() => { flash('✅ 保存しました'); show(); });
+    const t = (prompt('タイトル（空欄なら自動で付けます）', '') || '').trim();
+    return save(b, ps.concat([{ label: (t || refLabel(u)).replace(/[|\n]/g, ' '), url: u }])).then(() => { flash('✅ 保存しました'); show(); });
   };
   const b = D.buttons.find(x => x.機種 === cur && x.言葉 === REF);
   if (b) return addTo(b);
   call('useWord', cur, REF).then(() => { const n = D.buttons.find(x => x.機種 === cur && x.言葉 === REF); if (n) addTo(n); });
+}
+function renamePage(i, j) {
+  const b = BS[i], ps = pages(b);
+  const t = prompt('タイトルを変更', ps[j].label);
+  if (t === null) return;
+  ps[j].label = (t.trim() || (ps[j].img ? '画像' : refLabel(ps[j].url))).replace(/[|\n]/g, ' ');
+  OPEN = i;
+  save(b, ps).then(() => { flash('✅ 変更しました'); show(); });
 }
 function getTpl() { return D.buttons.find(b => b.機種 === cur && b.言葉 === '@テンプレ'); }
 function flash(msg) { $('#load').textContent = msg; setTimeout(() => { if ($('#load').textContent === msg) $('#load').textContent = ''; }, 2000); }
@@ -332,7 +341,7 @@ function sendMemo() {
   call('addMemo', $('#mm').value, t).then(() => { $('#mt').value = ''; cur ? show() : home(); });
 }
 
-const APP_VER = '10';
+const APP_VER = '11';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
