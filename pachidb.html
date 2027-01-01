@@ -33,6 +33,8 @@ h2{font-size:14px;color:#666;margin:4px 0 6px}
 .top2{display:flex;gap:8px;margin-bottom:12px}
 .top2 a{flex:1;text-align:center;padding:14px 0;border-radius:10px;background:#185FA5;color:#fff;font-size:17px;font-weight:600;text-decoration:none}
 .top2 a+a{background:#0F6E56}
+.top2.sub{flex-wrap:wrap}
+.top2.sub a{flex:1 1 40%;font-size:15px;padding:12px 0}
 .tplbar{display:flex;gap:8px;margin-bottom:12px}
 .tplbar .tplbtn{flex:1;font-size:16px;padding:12px 0;font-weight:600}
 #tpltx{width:100%;min-height:60vh;font-size:15px;box-sizing:border-box;padding:8px;border:1px solid #ccc;border-radius:8px}
@@ -54,6 +56,8 @@ let D = {machines:[], buttons:[], memos:[]}, cur = null, BS = [];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TOPSITES = [['一撃', '1geki.jp'], ['ちょんぼりすた', 'chonborista.com']];
+const SUBSITES = [['すろらぼ', '#7A3FB0'], ['ヲ猿', '#C0392B'], ['クマぱぱ', '#8B5A2B'], ['スロタイガー', '#D4A017']];
+function regUrl(name) { const r = D.buttons.find(b => b.機種 === cur && b.言葉 === '@' + name); if (!r) return ''; const u = String(r.URL || '').trim().split('\n')[0].split('|').pop().trim(); return /^https?:\/\//.test(u) ? u : ''; }
 const searchUrl = w => 'https://search.yahoo.co.jp/search?p=' + encodeURIComponent(cur + ' ' + w);
 
 let API = '';
@@ -157,6 +161,8 @@ function show() {
       : 'https://duckduckgo.com/?q=' + encodeURIComponent('\\' + cur + ' site:' + dom);
     return `<a href="${esc(u)}" target="_blank">${esc(name)}</a>`;
   }).join('') + '</div>';
+  const subs = SUBSITES.map(([name, col]) => [name, col, regUrl(name)]).filter(x => x[2]);
+  if (subs.length) h += '<div class="top2 sub">' + subs.map(([name, col, u]) => `<a href="${esc(u)}" target="_blank" style="background:${col}">${esc(name)}</a>`).join('') + '</div>';
   h += '<div class="tplbar"><button class="tplbtn" onclick="copyTpl()">📋 稼働まとめテンプレ</button><button onclick="editTpl()">編集</button></div>';
   h += '<div class="tplbar"><button class="tplbtn" onclick="saveRefLink()">＋リンク保存</button></div>';
   h += '<div class="srch"><input id="sq" placeholder="調べたいこと（例：CZ画面）" onkeydown="if(event.key===\'Enter\')doSearch()"><button onclick="doSearch()">検索</button></div>';
@@ -341,7 +347,7 @@ function sendMemo() {
   call('addMemo', $('#mm').value, t).then(() => { $('#mt').value = ''; cur ? show() : home(); });
 }
 
-const APP_VER = '11';
+const APP_VER = '12';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
